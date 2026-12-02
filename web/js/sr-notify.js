@@ -27,7 +27,7 @@ const NT_KINDS = NT_GROUPS.flatMap(g => g[1].map(e => e[0]));
 const NT_DEF = { ev: { sale: 1, ret: 1 }, bigN: 500, lowN: 2, br: [] };   // a new phone gets sales and returns, as before
 const NT_KEY = 'sr_nt';
 
-let NT = ntNorm(null), ntSt = null, ntBusy = false, ntTimer = 0, ntErr = '';
+let NT = ntNorm(null), ntSt = null, ntFor = null, ntBusy = false, ntTimer = 0, ntErr = '';
 
 function ntNorm(p) {
   const ev = {};
@@ -42,7 +42,10 @@ ntLocal();
 
 // what this phone can do right now; loads the saved choices from the server once the page is opened
 async function ntLoad() {
-  if (ntBusy || ntSt !== null) return;
+  if (ntBusy) return;
+  const who = typeof U === 'undefined' ? null : U;
+  if (who !== ntFor) { ntFor = who; ntSt = null; ntErr = '' }   // another sign-in without a reload: ask again
+  if (ntSt !== null) return;
   ntBusy = true;
   try {
     if (!(window.SR && SR.on)) ntSt = 'demo';

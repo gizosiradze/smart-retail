@@ -656,7 +656,11 @@
   async function pushState() {
     if (!pushOk()) return /iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone ? 'ios-install' : 'unsupported';
     if (Notification.permission === 'denied') return 'denied';
-    try { return (await (await pushReg()).pushManager.getSubscription()) && Notification.permission === 'granted' ? 'on' : 'off' } catch (_) { return 'off' }
+    let sub;
+    try { sub = await (await pushReg()).pushManager.getSubscription() } catch (_) { return 'off' }
+    if (!sub || Notification.permission !== 'granted') return 'off';
+    // the phone's subscription may belong to another store or admin: 'on' only if the server has it for this one
+    try { return (await call('sr_push_prefs_get', { p_endpoint: sub.endpoint })) ? 'on' : 'off' } catch (_) { return 'on' }   // cannot ask (offline, not an admin)
   }
   // must run from a tap (the browser only asks for permission on a user gesture); prefs = the device's chosen events
   async function pushEnable(prefs) {
