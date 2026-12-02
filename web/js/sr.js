@@ -111,14 +111,22 @@
     await Promise.all([pull(CORE.filter(c => c === 'st' || c === 'kv' || READ[c].includes(role)), true), allocIds(true)]);
     window.srNormalize && srNormalize();          // defaults the prototype added on startup
     rebase();                                     // ...but those defaults are not "changes"
-    enter();
+    if (!enter()) return;
     annCheck(true);
     // then load every other screen's data in the background, so switching screens never waits
     (ensuring || Promise.resolve()).then(prefetch);
     persistSoon(1500);
   }
   // the signed-in user's screen (after a fresh start and after a restore from the offline copy)
+  // The home page (web/index.html) carries its own, older copy of the app screens. A signed-in user must
+  // never work there: hand over to /app/ (the sign-in comes along in sessionStorage).
+  const leaveHome = () => {
+    if (window.EMB || /\/app\//.test(location.pathname) || me.user.must_change_password) return false;
+    location.replace('app/');
+    return true;
+  };
   function enter() {
+    if (leaveHome()) return false;
     const u = me.user;
     U = { store: me.store.name, u: u.u, id: u.id, name: u.name, branch: u.branch || '', role: u.role == 'cashier' ? 'pos' : 'dash',
           type: u.role, perms: u.perms || {} };
@@ -129,6 +137,7 @@
     render();
     roBar();
     chip();
+    return true;
   }
 
   // ---------------------------------------------------------------- Super Admin view (read-only)
@@ -260,7 +269,7 @@
     snapSt = rec.snapSt || {}; snapKv = rec.snapKv || {}; cursors = rec.cursors || {}; fetchedAt = {};
     loaded = new Set(rec.loaded || []); blk.next = rec.blk.next; blk.end = rec.blk.end; blk.queued = rec.blk.queued; inflight = rec.inflight || null;
     defineN();
-    enter();
+    if (!enter()) return;
     annCheck(true);
     (ensuring || Promise.resolve()).then(prefetch);
     resume();
@@ -638,7 +647,7 @@
       const a = document.getElementById('srp1').value, b = document.getElementById('srp2').value, e = document.getElementById('srpe');
       if (a.length < 8) { e.textContent = 'მინიმუმ 8 სიმბოლო'; return }
       if (a !== b) { e.textContent = 'პაროლები არ ემთხვევა'; return }
-      try { await call('sr_change_password', { p_old: forced ? oldPw : document.getElementById('srpo').value, p_new: a }); modal(); toast('პაროლი შეიცვალა') }
+      try { await call('sr_change_password', { p_old: forced ? oldPw : document.getElementById('srpo').value, p_new: a }); modal(); toast('პაროლი შეიცვალა'); if (forced) { me.user.must_change_password = false; leaveHome() } }
       catch (x) { e.textContent = msg(x) }
     };
     if (forced) { const m = document.querySelector('#md .box>button:last-child'); if (m) m.style.display = 'none' }
