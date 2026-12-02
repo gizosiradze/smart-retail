@@ -832,6 +832,18 @@ header .lgo{display:none}@media(max-width:640px){header:has(.hbr)>button.lgx{dis
 .txr .pfx{margin-left:0;padding:0!important}.txt{padding-top:5px}.txt span{font-size:12px}.txt b{font-size:16px}
 .pt.tx tr.tr1.op>td:first-child{border-radius:12px 0 0 12px}.pt.tx tr.tr1.op>td:last-child{border-radius:0 12px 12px 0}
 }
+@media(max-width:760px){
+:is(.pt.tx.txcm,.pt.tx.tdtb){border-collapse:separate;border-spacing:0}
+:is(.pt.tx.txcm,.pt.tx.tdtb) tr.tr1{-webkit-tap-highlight-color:transparent}
+:is(.pt.tx.txcm,.pt.tx.tdtb) tr.tr1>td:first-child{border-radius:14px 0 0 14px;padding-left:8px!important}
+:is(.pt.tx.txcm,.pt.tx.tdtb) tr.tr1>td:last-child{border-radius:0 14px 14px 0;padding-right:8px!important}
+:is(.pt.tx.txcm,.pt.tx.tdtb) tr.tr1.op>td{background:var(--as);border-top:1px solid var(--b);border-bottom:1px solid var(--b)}
+:is(.pt.tx.txcm,.pt.tx.tdtb) tr.tr1.op>td:first-child{border-left:1px solid var(--b);border-radius:16px 0 0 0}
+:is(.pt.tx.txcm,.pt.tx.tdtb) tr.tr1.op>td:last-child{border-right:1px solid var(--b);border-radius:0 16px 0 0}
+:is(.pt.tx.txcm,.pt.tx.tdtb) tr.txd>td{border:0}
+:is(.pt.tx.txcm,.pt.tx.tdtb) .txi{position:static;width:100%;margin:0 0 8px;border-top:0;border-radius:0 0 16px 16px;animation:txfd .22s ease-out}
+}
+@keyframes txfd{from{opacity:0}to{opacity:1}}
 @media print{.txd{display:none}}
 @media(max-width:760px){
 /* 1 · თვის შეჯამება ერთ სტრიქონზე */
