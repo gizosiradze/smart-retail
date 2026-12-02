@@ -1766,7 +1766,7 @@ const z=R.filter(x=>x.v<=0).length;o.t=`${br?askBr(br)+' ':''}<b>${R.length} პ
 o.tbl=askTb(br?['პროდუქტი','ნაშთი']:['პროდუქტი','ფილიალი','ნაშთი'],R.slice(0,8).map(x=>{const n=nm(x.p.name)+(zl(x.z,x.p)?` <small class="m">${esc(zl(x.z,x.p))}</small>`:'');return br?[n,`<b class="${x.v<=0?'askDn':''}">${x.v}</b>`]:[n,x.b,`<b class="${x.v<=0?'askDn':''}">${x.v}</b>`]}));
 if(R.length>8)o.tbl+=`<small class="m">და კიდევ ${R.length-8} პოზიცია</small>`;o.go=['prod','პროდუქტების ნახვა'];break}
 case 'slow':{const now=Date.now(),ls={};D.s.forEach(s=>{if(br&&s.b!=br)return;s.it.forEach(x=>{if(x.q>0)ls[x.pid]=Math.max(ls[x.pid]||0,s.t)})});
-const R=D.p.map(p=>({p,q:tq(p,br||undefined),t:ls[p.id]||0})).filter(x=>x.q>0&&x.t<now-30*864e5).map(x=>({...x,m:x.q*(x.p.cost||0)})).sort((a,b)=>b.m-a.m||b.q-a.q);
+const TQ=tqm(br||undefined),R=D.p.map(p=>({p,q:TQ(p),t:ls[p.id]||0})).filter(x=>x.q>0&&x.t<now-30*864e5).map(x=>({...x,m:x.q*(x.p.cost||0)})).sort((a,b)=>b.m-a.m||b.q-a.q);
 if(!R.length){o.t=`${br?askBr(br)+' ':''}ყველა პროდუქტი ბოლო 30 დღეში გაიყიდა.`;break}
 const tm=R.reduce((a,x)=>a+x.m,0);o.t=`<b>${R.length} პროდუქტი</b> 30 დღეზე მეტია არ გაყიდულა${br?' '+askBr(br):''}. მარაგში ჩარჩენილია <b>${askM(tm)}</b>.`;
 o.tbl=askTb(['პროდუქტი','ბოლო გაყიდვა','ნაშთი','თანხა'],R.slice(0,6).map(x=>[nm(x.p.name),x.t?fd(new Date(x.t).toLocaleDateString('sv')):'არასდროს',x.q,askM(x.m)]));o.go=['prod','პროდუქტების ნახვა'];break}
@@ -1855,7 +1855,7 @@ const mk=(two,one,isP,lim)=>{const o={};Object.entries(two).forEach(([k,tg])=>{c
 const top={};Object.entries(sold).sort((a,b)=>b[1]-a[1]).forEach(([id])=>{const c=sgP(+id).cat||'სხვა';(top[c]=top[c]||[]).push(+id)});
 C=D.sgp={days:S.days,min:S.min,at:D.s.length,N,t:Date.now(),p:mk(p2,n1,1,5),c:mk(c2,c1,0,3),top};save();return C}
 function sgRecs(){const S=sgS();if(!S.on||!cart.length)return[];const C=sgCalc(),inC=new Set(cart.map(x=>x.pid)),sc={},man=[],forb=new Set(D.sgb||[]),br=U.branch||'';
-const ok=id=>{const p=sgP(id);return p&&!inC.has(id)&&!sgHx.has(id)&&(br?tq(p,br):tq(p))>0};
+let TQ;const ok=id=>{const p=sgP(id);return p&&!inC.has(id)&&!sgHx.has(id)&&(TQ||(TQ=tqm(br||undefined)))(p)>0};
 (D.sgm||[]).forEach(m=>{if(inC.has(m.a)&&ok(m.b)&&!man.includes(m.b))man.push(m.b)});
 cart.forEach(x=>{const a=x.pid,L=(C.p[a]||[]).filter(r=>!forb.has(a+'|'+r.b));
 if(L.length)L.forEach(r=>{if(ok(r.b))sc[r.b]=(sc[r.b]||0)+r.pr*r.li});
@@ -1950,7 +1950,7 @@ R.badges=B;
 /* რჩევები */
 const A=[],br=b||undefined,end=Math.min(a1,now);
 {const t=R.prods.slice(0,5).map(o=>({o,p:pn(o.id),s:tq(pn(o.id),br)})).filter(x=>x.s<Math.max(2,x.o.q/4)).sort((x,y)=>y.o.r-x.o.r)[0];if(t)A.push({sc:t.o.r*.5,k:'შეუკვეთე',tx:`${t.p.name}: მარაგი ${t.s} ცალია, ამ თვეში კი ${t.o.q} გაიყიდა`,v:'buy'})}
-{const ls={};D.s.forEach(s=>{if(s.t>end||(b&&s.b!=b))return;s.it.forEach(x=>{if(x.q>0)ls[x.pid]=Math.max(ls[x.pid]||0,s.t)})});const t=D.p.map(p=>({p,s:tq(p,br),t:ls[p.id]||0})).filter(x=>x.s>0&&x.p.cost>0&&x.t<end-30*864e5).map(x=>({...x,m:x.s*x.p.cost})).sort((x,y)=>y.m-x.m)[0];if(t)A.push({sc:t.m*.3,k:'განიხილე ფასდაკლება',tx:`${t.p.name}: 30 დღეზე მეტია არ გაიყიდა, მარაგში ${askM(t.m)} დგას`,v:'prod'})}
+{const ls={};D.s.forEach(s=>{if(s.t>end||(b&&s.b!=b))return;s.it.forEach(x=>{if(x.q>0)ls[x.pid]=Math.max(ls[x.pid]||0,s.t)})});const TQ=tqm(br),t=D.p.map(p=>({p,s:TQ(p),t:ls[p.id]||0})).filter(x=>x.s>0&&x.p.cost>0&&x.t<end-30*864e5).map(x=>({...x,m:x.s*x.p.cost})).sort((x,y)=>y.m-x.m)[0];if(t)A.push({sc:t.m*.3,k:'განიხილე ფასდაკლება',tx:`${t.p.name}: 30 დღეზე მეტია არ გაიყიდა, მარაგში ${askM(t.m)} დგას`,v:'prod'})}
 {const t=Object.entries(cmp).map(([c,pv])=>({c,pv,cv:cm[c]||0})).filter(x=>x.pv>0&&x.cv<x.pv*.85).sort((x,y)=>(y.pv-y.cv)-(x.pv-x.cv))[0];if(t&&R.hasP)A.push({sc:t.pv-t.cv,k:'ყურადღება მიაქციე',tx:`${t.c}: ${((t.pv-t.cv)/t.pv*100).toFixed(0)}%-ით დაეცა წინა თვესთან შედარებით`,v:'stats'})}
 {const vis={};D.s.forEach(s=>{if(s.c&&!s.ret&&s.t<a0&&(!b||s.b==b)){const o=vis[s.c]=vis[s.c]||{n:0,r:0};o.n++;o.r+=s.tot}});const lost=Object.entries(vis).filter(([id,o])=>o.n>=2&&!cs[id]&&D.c.find(c=>c.id==id));if(lost.length)A.push({sc:lost.reduce((a,[,o])=>a+o.r/o.n,0),k:'დაუკავშირდი',tx:`${lost.length} კლიენტი, რომელიც ადრე რეგულარულად ყიდულობდა, ამ თვეში არ მოსულა`,v:'cu'})}
 if(R.peak)A.push({sc:R.peak.v*.15,k:'ამ დროს მეტი თანამშრომელი',tx:`${wrWD[R.peak.w]}, ${String(R.peak.h).padStart(2,'0')}:00 საათზე ყველაზე დატვირთულია`,v:'shl'});
@@ -2049,7 +2049,7 @@ const dyn=`<div class="hd"><h3>გაყიდვების დინამი
 <div class="dlg"><span><i style="background:var(--a)"></i>მიმდინარე პერიოდი</span>${hasP?'<span><i class="pmk"></i>წინა პერიოდი</span>':''}<span><i class="avl"></i>საშუალო</span><span class="m">${chm=='c'?'ჩეკი':'₾'}</span></div>
 ${tot==0&&!hasP?'<p class="m" style="text-align:center;padding:40px 0">ამ პერიოდში გაყიდვა არ არის</p>':`<div class="dch dd"><div class="dch-y">${[2,1,0].map(i=>`<span style="bottom:${i*50}%">${fk(mx/2*i)}</span>`).join('')}</div><div class="dch-p" onmouseleave="dHide()">${[50,100].map(i=>`<i class="dch-g" style="bottom:${i}%"></i>`).join('')}${avg>0?`<i class="dch-a" style="bottom:${H(avg)}%"></i>`:''}<div class="dch-c" id="dchc">${B.map((b,i)=>`<div class="dch-b${b===pk&&b.v>0?' pk':''}" onmouseenter="dTip(${i},this)" onclick="dTip(${i},this)"><i class="br" style="height:${H(b.v)}%"></i>${hasP&&b.pv!=null&&b.pv>0?`<u class="pm" style="height:${H(b.pv)}%"></u>`:''}${b===pk&&b.v>0?`<em class="v" style="bottom:calc(${H(b.v)}% + 3px)">${fk(b.v)}</em>`:''}</div>`).join('')}</div><div class="dch-t" id="dtip"></div></div><div class="dch-x">${B.map((b,i)=>`<span class="${i%step==0?'xd ':''}${i%(md=='m'?2:dsM)==0?'xm':''}">${i%step==0||i%(md=='m'?2:dsM)==0?`<i>${esc(sx_(b.k,i))}</i>`:''}</span>`).join('')}</div></div>`}`;
 const cats=[...new Set([...D.cats,...D.p.map(p=>p.cat||'სხვა')])],cg={};cats.forEach(c=>cg[c]={q:0,r:0,pf:0,st:0});
-D.p.forEach(p=>cg[p.cat||'სხვა'].st+=tq(p));
+const TQ=tqm();D.p.forEach(p=>cg[p.cat||'სხვა'].st+=TQ(p));
 S.forEach(s=>s.it.forEach(x=>{const p=pn(x.pid),o=cg[p.cat||'სხვა'];o.q+=x.q;o.r+=x.q*x.pr;o.pf+=ipf(s,x)}));
 const cM=stM.cr,cr=Object.entries(cg).sort((a,b)=>b[1][cM]-a[1][cM]),ct=cr.reduce((a,e)=>a+Math.max(0,e[1][cM]),0)||1;
 const sd={},sl={},ls={};S.forEach(s=>s.it.forEach(x=>{const k=x.pid+'|'+x.z;sd[k]=(sd[k]||0)+x.q}));D.s.forEach(s=>s.it.forEach(x=>{const k=x.pid+'|'+x.z;ls[k]=Math.max(ls[k]||0,s.t)}));
@@ -2072,6 +2072,7 @@ return`${wrCard()}<div class="f prw" style="margin-bottom:12px">${[[1,'დღე
 ${sgStat(S)}<section><div class="hd"><h3>კატეგორიები</h3>${stSeg('cr')}</div>${plb}<table class="ctb"><tr><th>კატეგორია</th><th>გაყიდ.</th><th class="${cM=='r'?'stA':''}">ბრუნვა</th><th style="width:30%">წილი ${cM=='r'?'ბრუნვით':'მოგებით'}</th><th class="${cM=='pf'?'stA':''}">მოგება</th><th>მარაგი</th></tr>${cr.map(([c,o])=>`<tr><td><b>${esc(c)}</b></td><td>${o.q}</td><td class="${cM=='r'?'stA':''}">${fm(o.r)}</td><td><div class="bar" style="grid-template-columns:1fr 40px;margin:0"><i style="width:${Math.max(0,o[cM])/ct*100}%"></i><b>${(Math.max(0,o[cM])/ct*100).toFixed(0)}%</b></div></td><td class="${cM=='pf'?'stA':''}">${fm(o.pf)}</td><td>${o.st}</td></tr>`).join('')}</table></section>
 <section><div class="hd"><h3>გაუყიდავი / ნელა გაყიდვადი</h3></div>${plb}<div class="sr h"><span>პროდუქტი</span><span class="nm">გაყიდ.</span><span class="nm">მარაგი</span><span class="nm">ბოლო გაყიდვა</span></div>${slow||'<p class="m">—</p>'}</section><section><div class="hd"><h3>დაბალი მარაგი</h3><small>ზღვარი: 2 ცალი ან ნაკლები</small></div>${low||'<p class="m">—</p>'}</section>${xpRep()}${vk?vatRep():''}`};
 let ex=0,bf='',ps='',pf={},psT=0,pgN=1,pgS=25,sel=new Set(),tf=BR[0],tt=BR[1]||BR[0];
+const tqm=b=>{const m={};for(const k in D.st){const s=k.split('|');if(!b||s[0]==b)m[s[1]]=(m[s[1]]||0)+D.st[k]}return p=>m[p.id]||0};
 const tq=(p,b)=>Object.entries(D.st).reduce((a,[k,v])=>{const s=k.split('|');return a+(s[1]==p.id&&(!b||s[0]==b)?v:0)},0),mk=p=>{if(vOn()){const c=vCU(p.cost,p.sup),f=vFx(p.vx);return c>0?(p.price/f-c)/c*100:0}return p.cost>0?(p.price-p.cost)/p.cost*100:0};
 const prr=p=>{const a=zpv(p),lo=Math.min(...a),hi=Math.max(...a);return lo==hi?fm(lo):fm(lo)+' – '+fm(hi)};
 const zp=p=>{const B=bf?[bf]:BR,Z=PZ(p).filter(z=>B.some(b=>st(b,p.id,z)));if(!Z.length)return'<small class="m">მარაგი არ არის</small>';
@@ -2729,7 +2730,7 @@ D.p.forEach(p=>{const sh=SH[p.id];if(!sh)return;BR.forEach(b=>(p.sz?SZ.slice(1,7
 function supData(){const from=spp?Date.now()-spp*864e5:0,rec={},R={};
 D.pu.forEach(x=>{const o=rec[x.pid]=rec[x.pid]||{t:0,s:{}};o.t+=x.q;o.s[x.sp||'']=(o.s[x.sp||'']||0)+x.q});
 D.sup.forEach(s=>R[s.name]={s,rq:0,rc:0,sq:0,rev:0,pf:0,P:{},nq:0,nc:0,nr:0});
-D.p.forEach(p=>{const q=Math.max(0,tq(p));if(!q)return;const o=rec[p.id],sh=R[p.sup]?[[p.sup,1]]:o&&o.t?Object.entries(o.s).map(([n,v])=>[n,v/o.t]):[];sh.forEach(([n,f])=>{const r=R[n];if(!r)return;r.nq+=q*f;r.nc+=q*f*vCU(p.cost||0,n);r.nr+=q*f*p.price/vFx(p.vx)})});
+const TQ=tqm();D.p.forEach(p=>{const q=Math.max(0,TQ(p));if(!q)return;const o=rec[p.id],sh=R[p.sup]?[[p.sup,1]]:o&&o.t?Object.entries(o.s).map(([n,v])=>[n,v/o.t]):[];sh.forEach(([n,f])=>{const r=R[n];if(!r)return;r.nq+=q*f;r.nc+=q*f*vCU(p.cost||0,n);r.nr+=q*f*p.price/vFx(p.vx)})});
 const pe=(n,id)=>R[n].P[id]=R[n].P[id]||{pid:id,rq:0,sq:0,rev:0,pf:0};
 D.pu.filter(x=>x.t>=from).forEach(x=>{const r=R[x.sp];if(!r)return;r.rq+=x.q;r.rc+=x.q*x.c;pe(x.sp,x.pid).rq+=x.q});
 D.s.filter(s=>s.t>=from).forEach(s=>s.it.forEach(x=>{const o=rec[x.pid],p=pn(x.pid);if(!o||!o.t||!p)return;Object.entries(o.s).forEach(([n,q])=>{const r=R[n];if(!r)return;const sh=q/o.t,e=pe(n,x.pid),rv=x.q*x.pr*sh,pf=ipf(s,x)*sh;e.sq+=x.q*sh;e.rev+=rv;e.pf+=pf;r.sq+=x.q*sh;r.rev+=rv;r.pf+=pf})}));return R}
