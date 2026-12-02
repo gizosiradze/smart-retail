@@ -893,6 +893,7 @@ main .tdsc{background:#fff;border:1px solid var(--b);border-radius:16px;padding:
 /* products table, desktop: the name column leads — wide, max two lines; code, colour tag and actions share the line below */
 @media(min-width:761px){
 main:has(section.pvo .pt.pp){max-width:1480px}
+body:has(section.pvo .pt.pp) header:not(.peh){padding-left:max(18px,calc((100% - 1480px)/2 + 18px))!important;padding-right:max(18px,calc((100% - 1480px)/2 + 18px))!important}
 .pvo .pt.pp td.nm{width:100%;min-width:300px;max-width:440px;padding:8px 18px 8px 5px}
 .pvo .pt.pp td.nm>.f>span:last-child{flex:1;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-width:0}
 .pvo .pt.pp td.nm b{flex-basis:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:1.35;overflow-wrap:break-word}
