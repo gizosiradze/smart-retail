@@ -378,8 +378,18 @@
     const before = JSON.stringify(cursors);
     pull([...new Set(list)]).then(() => {
       if (JSON.stringify(cursors) !== before && !document.querySelector('#md .box') && !isTyping()) render();
-    }).catch(() => {}).finally(() => { refreshing = false });
+    }).catch(e => { if (e && e.session) onError(e) }).finally(() => { refreshing = false });
   }
+  // a screen left open (or an app brought back from the background) must not keep showing old numbers:
+  // refresh on return, and once a minute while it stays on screen
+  function freshen() {
+    if (document.visibilityState !== 'visible' || !token || pendingExpiry || navigator.onLine === false) return;
+    touch(view);
+  }
+  document.addEventListener('visibilitychange', freshen);
+  window.addEventListener('focus', freshen);
+  window.addEventListener('online', freshen);
+  setInterval(freshen, 60000);
   const isTyping = () => { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') };
   const mainLoadingHtml = () => loadErr
     ? `<p class="m" style="text-align:center;padding:60px 0">მონაცემები ვერ ჩაიტვირთა: ${esc(loadErr)}<br><button style="margin-top:12px" onclick="SR.retryLoad()">ხელახლა</button></p>`
