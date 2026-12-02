@@ -2908,19 +2908,26 @@ function seedUs(){if(D.us)return;const t=Date.now(),mk=(u,name,role,branch,perms
 let emT='l',emq='',emr='',EF=null;
 /* ===== პრინტერის პარამეტრები (D.prn): ქვითრის სიგანე და ეტიკეტის ზომა ===== */
 const LBS=['58x40','58x30','40x30','43x25','30x20'],clampN=(v,a,b,d)=>+v>0?Math.min(b,Math.max(a,+v)):d;
-const prnCfg=()=>{const c=D.prn||{},ls=c.ls||'a4',m=ls=='man'?[c.lw,c.lh]:ls.split('x');return{rw:c.rw==58?58:80,ls,lw:clampN(m[0],20,110,58),lh:clampN(m[1],15,100,40)}};
-function rcPrint(){const box=$('#md .box');if(!box){print();return}const W=prnCfg().rw,side=W==58?4:3,st=document.createElement('style');
-const css=`.box.rcm{width:${W-2*side}mm!important;min-width:0!important;max-width:none!important;max-height:none!important;overflow:visible!important;padding:0!important;gap:4px;border-radius:0;box-shadow:none;font-size:${W==58?10:11}px;color:#000}.box.rcm *{min-width:0!important;max-width:100%;overflow-wrap:anywhere}.box.rcm .zr{width:100%!important;font-size:inherit}.box.rcm .noprint,.box.rcm button,.box.rcm .pim,.box.rcm .psm.ok{display:none!important}`;
+const prnCfg=()=>{const c=D.prn||{},ls=c.ls||'a4',m=ls=='man'?[c.lw,c.lh]:ls.split('x');return{rw:clampN(c.rw,40,210,80),rh:clampN(c.rh,40,300,0),ls,lw:clampN(m[0],20,110,58),lh:clampN(m[1],15,100,40)}};
+function rcPrint(){const box=$('#md .box');if(!box){print();return}const{rw:W,rh}=prnCfg(),side=W<=60?4:3,st=document.createElement('style');
+const css=`.box.rcm{width:${W-2*side}mm!important;min-width:0!important;max-width:none!important;max-height:none!important;overflow:visible!important;padding:0!important;gap:4px;border-radius:0;box-shadow:none;font-size:${W<=60?10:11}px;color:#000}.box.rcm *{min-width:0!important;max-width:100%;overflow-wrap:anywhere}.box.rcm .zr{width:100%!important;font-size:inherit}.box.rcm .noprint,.box.rcm button,.box.rcm .pim,.box.rcm .psm.ok{display:none!important}`;
 st.textContent=css;document.head.appendChild(st);box.classList.add('rcm');
-const H=Math.max(W+1,Math.ceil(box.offsetHeight*25.4/96)+8);
+const H=rh||Math.max(W+1,Math.ceil(box.offsetHeight*25.4/96)+8);
 st.textContent=css+`@page{size:${W}mm ${H}mm;margin:0}@media print{html,body{margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;background:#fff!important}body>*:not(#md){display:none!important}#md{display:block!important;position:static!important;background:none!important;backdrop-filter:none!important}.box.rcm{margin:3mm ${side}mm 0!important}}`;
 const rm=()=>{st.remove();box.classList.remove('rcm');removeEventListener('afterprint',rm)};addEventListener('afterprint',rm);print()}
-function prnPage(){const c=prnCfg(),o=(v,t,cur)=>`<option value="${v}" ${v==cur?'selected':''}>${t}</option>`;
+function prnPage(){const c=prnCfg(),o=(v,t,cur)=>`<option value="${v}" ${v==cur?'selected':''}>${t}</option>`,a4=c.ls=='a4',rs=!c.rh&&(c.rw==80||c.rw==58)?c.rw:'man',
+num=(k,t,v,min,max,ph)=>`<label class="fl">${t}<input type="number" min="${min}" max="${max}" inputmode="decimal" value="${v||''}" placeholder="${ph||''}" onchange="prnSet('${k}',+this.value)"></label>`;
 return`<section><div class="hd">${emNav()}</div></section>
-<section><h3>პრინტერის პარამეტრები</h3><div class="rgx"><label class="fl">ჩეკის (ქვითრის) ლენტის სიგანე<select onchange="prnSet('rw',+this.value)">${o(80,'80 მმ',c.rw)}${o(58,'58 მმ',c.rw)}</select></label><label class="fl">ეტიკეტის ზომა (სიგანე × სიმაღლე)<select onchange="prnSet('ls',this.value)">${o('a4','A4 ფურცელი (ჩვეულებრივი პრინტერი)',c.ls)}${LBS.map(v=>o(v,v.replace('x',' × ')+' მმ',c.ls)).join('')}${o('man','სხვა ზომა…',c.ls)}</select></label>${c.ls=='man'?`<label class="fl">ეტიკეტის სიგანე, მმ<input type="number" min="20" max="110" inputmode="decimal" value="${c.lw}" onchange="prnSet('lw',+this.value)"></label><label class="fl">ეტიკეტის სიმაღლე, მმ<input type="number" min="15" max="100" inputmode="decimal" value="${c.lh}" onchange="prnSet('lh',+this.value)"></label>`:''}</div>
-<div class="f" style="margin-top:12px"><button onclick="prnTestL()">საცდელი ეტიკეტი</button><button onclick="prnTestR()">საცდელი ჩეკი</button></div>
-<div class="rex"><b>ბეჭდვის ფანჯარაში</b><br>აირჩიე თერმო პრინტერი, მასშტაბი 100%, ველები (Margins) „არცერთი“. პრინტერის დრაივერშიც იგივე ქაღალდის ზომა უნდა იყოს მითითებული, რაც აქ: ბრაუზერი პრინტერის ქაღალდის ზომას თავად ვერ ცვლის. ეს პარამეტრები საერთოა მთელი მაღაზიისთვის.</div></section>`}
-function prnSet(k,v){D.prn={...D.prn,[k]:v};if(k=='ls'&&v=='man'){const c=prnCfg();D.prn.lw=D.prn.lw||c.lw;D.prn.lh=D.prn.lh||c.lh}save();render()}
+<section><h3>ეტიკეტის პარამეტრები</h3><div class="rgx"><label class="fl">ზომა<select onchange="prnSet('ls',this.value)">${o('a4','A4 ფურცელი (ჩვეულებრივი პრინტერი)',c.ls)}${LBS.map(v=>o(v,v.replace('x',' × ')+' მმ',c.ls)).join('')}${o('man','ხელით მითითებული',c.ls)}</select></label>${num('lw','სიგანე, მმ',a4?0:c.lw,20,110,'A4')}${num('lh','სიმაღლე, მმ',a4?0:c.lh,15,100,'A4')}</div>
+<small class="m">სიგანე 20–110 მმ, სიმაღლე 15–100 მმ.</small><div class="f" style="margin-top:12px"><button onclick="prnTestL()">საცდელი ეტიკეტი</button></div></section>
+<section><h3>ჩეკის (ქვითრის) პარამეტრები</h3><div class="rgx"><label class="fl">ზომა<select onchange="prnRS(this.value)">${o(80,'ლენტი 80 მმ',rs)}${o(58,'ლენტი 58 მმ',rs)}${o('man','ხელით მითითებული',rs)}</select></label>${num('rw','სიგანე, მმ',c.rw,40,210)}${num('rh','სიმაღლე, მმ',c.rh,40,300,'ავტომატური')}</div>
+<small class="m">სიგანე 40–210 მმ. ცარიელი სიმაღლე ნიშნავს, რომ სიგრძე ჩეკის მიხედვით დაითვლება.</small><div class="f" style="margin-top:12px"><button onclick="prnTestR()">საცდელი ჩეკი</button></div></section>
+<section><div class="rex"><b>ბეჭდვის ფანჯარაში</b><br>აირჩიე შესაბამისი პრინტერი, მასშტაბი 100%, ველები (Margins) „არცერთი“. პრინტერის დრაივერშიც იგივე ქაღალდის ზომა უნდა იყოს მითითებული, რაც აქ: ბრაუზერი პრინტერის ქაღალდის ზომას თავად ვერ ცვლის. ეს პარამეტრები საერთოა მთელი მაღაზიისთვის.</div></section>`}
+function prnSet(k,v){const c=prnCfg(),n={...D.prn,[k]:v};
+if(k=='lw'||k=='lh'){n.ls='man';n.lw=k=='lw'?v:c.lw;n.lh=k=='lh'?v:c.lh}
+if(k=='ls'&&v=='man'){n.lw=c.lw;n.lh=c.lh}
+D.prn=n;save();render()}
+function prnRS(v){if(v=='man'){const el=document.querySelector('[onchange="prnSet(\'rw\',+this.value)"]');if(el){el.focus();el.select()}return}D.prn={...D.prn,rw:+v,rh:0};save();render()}
 function prnTestL(){PLB=[{code:'100123-XL',price:25,n:1}];pDo()}
 function prnTestR(){modal(`<div><h3>${esc(U.store)}</h3><small>საცდელი ჩეკი · ${new Date().toLocaleString('ka')}</small><div class="row"><span>მაისური XL ×2</span><span>${fm(50)}</span></div><div class="row"><b>ჯამი</b><b>${fm(50)}</b></div></div><button class="pri" onclick="rcPrint()">ბეჭდვა</button>`)}
 const emNav=()=>`<span class="sg2 emn">${[['l','თანამშრომლები'],['r','როლები და უფლებები'],['n','შეტყობინებები'],['x','ხარჯები და გადასახადები'],['k','საკომისიოები'],['v','დღგ'],['p','პრინტერი'],['b','ხშირად ყიდულობენ ერთად'],['d','დღის მიზანი'],['g','ცვლილებების ჟურნალი'],...(D.hist&&D.hist.rev?[['h','ისტორია (ძველი პროგრამა)']]:[])].map(a=>`<button class="${a[0]==emT?'on':''}" onclick="emT='${a[0]}';render()">${a[1]}</button>`).join('')}</span>`;
