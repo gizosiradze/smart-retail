@@ -1,6 +1,6 @@
 // Smart Retail service worker: app shell (so the till opens without internet) and product photos.
 // Data requests (Supabase API) are never cached: the app keeps its own offline copy in IndexedDB (js/sr.js).
-const CACHE = 'sr-app-v18', IMG = 'sr-img-v1', IMG_MAX = 400, NET_WAIT_MS = 2000;
+const CACHE = 'sr-app-v19', IMG = 'sr-img-v1', IMG_MAX = 400, NET_WAIT_MS = 5000;
 const SHELL = ['./', '../config.js', '../js/sr.js', '../js/sr-errors.js', '../js/sr-notify.js', 'manifest.webmanifest', '../icons/icon-192-v2.png', '../icons/icon-512-v2.png'];
 
 self.addEventListener('install', e => {
@@ -40,12 +40,15 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== location.origin || u.pathname.includes('/superadmin/')) return;
-  e.respondWith(
-    Promise.race([fetch(r.mode === 'navigate' ? new Request(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(r, { cache: 'no-cache' })), timeout(NET_WAIT_MS)]).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); }
-      return res;
-    }).catch(() => cached(r))
-  );
+  const net = fetch(r.mode === 'navigate' ? new Request(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(r, { cache: 'no-cache' }));
+  // a reply that arrives after the wait still updates the cache, so the next opening is not old again
+  const saved = net.then(res => {
+    if (!res.ok) return;
+    const copy = res.clone();
+    return caches.open(CACHE).then(c => c.put(r, copy));
+  }).catch(() => {});
+  e.waitUntil(saved);
+  e.respondWith(Promise.race([net, timeout(NET_WAIT_MS)]).catch(() => cached(r)));
 });
 
 // Web Push: a sale was recorded (sent by the push-notify Edge Function).
