@@ -15,7 +15,8 @@ const port = 9300 + Math.floor(Math.random() * 500);
 const chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${port}`, '--window-size=1366,900',
   '--user-data-dir=/tmp/sr-chrome-' + port, 'about:blank'], { stdio: 'ignore' });
 let ws, id = 0; const wait = new Map(), errors = [];
-for (let i = 0; i < 50; i++) { try { const t = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); const p = t.find(x => x.type === 'page'); if (p) { ws = new WebSocket(p.webSocketDebuggerUrl); break } } catch (_) {} await sleep(200) }
+for (let i = 0; i < 300 && !ws; i++) { try { const t = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); const p = t.find(x => x.type === 'page'); if (p) { ws = new WebSocket(p.webSocketDebuggerUrl); break } } catch (_) {} await sleep(200) }
+if (!ws) { chrome.kill(); throw new Error('Chrome did not open a page within 60s: ' + CHROME) }
 await new Promise(r => ws.onopen = r);
 ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id) }
   if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text) };
