@@ -2568,7 +2568,7 @@ function pcalc0(w){const k=+$('#pk').value,u=$('#pu'),p=$('#pp'),x=$('#pvx')?+$(
 const zo=p=>(p?PZ(p):[NS]).map(z=>`<option value="${esc(z)}">${esc(zl(z,p)||z)}</option>`).join('');
 /* purchases / goods receiving */
 let bT='n',bq='',bbr='',bsf='',bper=30,bps='',BD=[];
-const bdf=()=>({b:brs()[0],sp:'',inv:'',note:'',dt:ymd(new Date()),L:[]}),bd=()=>{if(!D.bd)D.bd=bdf();if(!brs().includes(D.bd.b))D.bd.b=brs()[0];return D.bd};
+const bdf=()=>({b:brs()[0],sp:'',inv:'',note:'',dt:ymd(new Date()),L:[]}),bd=()=>{if(!D.bd)D.bd=bdf();if(!D.bd.dtm)D.bd.dt=ymd(new Date());if(!brs().includes(D.bd.b))D.bd.b=brs()[0];return D.bd};
 const bN=l=>Object.values(l.q).reduce((a,v)=>a+(+v||0),0),bS=l=>r2(bN(l)*(+l.c||0)),bAvg=l=>{const p=pn(l.pid),n=bN(l),c=+l.c||0,q0=Math.max(0,tq(p));return n&&c?r2((q0*(p.cost||0)+n*c)/(q0+n)):null};
 const bT0=()=>{const L=bd().L;return{n:L.reduce((a,l)=>a+bN(l),0),s:r2(L.reduce((a,l)=>a+bS(l),0)),p:L.filter(l=>bN(l)>0).length}};
 const bNav=()=>`<span class="sg2">${[['n','ახალი შესყიდვა'],['h','ისტორია']].map(a=>`<button class="${a[0]==bT?'on':''}" onclick="bT='${a[0]}';render()">${a[1]}${a[0]=='n'&&bd().L.length?` <small>${bd().L.length}</small>`:''}</button>`).join('')}</span>`;
@@ -2699,7 +2699,7 @@ return`<div class="ks"><div><small>შესყიდვა (30 დღე)</smal
 <div class="bh"><div class="fl">მიმღები ფილიალი<span class="sg2">${brs().map(b=>`<button class="${b==B.b?'on':''}" onclick="bd().b='${b}';save();render()">${b}</button>`).join('')}</span></div>
 <label class="fl">მომწოდებელი<span class="f" style="flex-wrap:nowrap"><select id="bsp" style="flex:1" onchange="bd().sp=this.value;save();${vOn()?'render()':''}"><option value="">აირჩიე მომწოდებელი</option>${D.sup.map(s=>`<option ${s.name==B.sp?'selected':''}>${esc(s.name)}</option>`).join('')}</select><button onclick="newS()" title="ახალი მომწოდებელი">+</button></span>${vOn()&&B.sp?`<small class="m">${vSup(B.sp)?'დღგ-ს გადამხდელი: ჩასათვლელი დღგ გამოიყოფა':'დღგ-ს გადამხდელი არ არის: დღგ არ ჩაითვლება'}</small>`:''}</label>
 <label class="fl">ინვოისის № (არასავალდებულო)<input value="${esc(B.inv)}" oninput="bd().inv=this.value;save()" placeholder="მაგ. INV-1024"></label>
-<label class="fl">თარიღი<input type="date" max="${ymd(new Date())}" value="${B.dt}" oninput="bd().dt=this.value||ymd(new Date());save()"></label></div>
+<label class="fl">თარიღი<input type="date" max="${ymd(new Date())}" value="${B.dt}" oninput="const B=bd(),t=ymd(new Date());B.dtm=this.value&&this.value!=t?1:0;B.dt=this.value||t;save()"></label></div>
 <label class="fl" style="margin-top:10px">შენიშვნა<input value="${esc(B.note)}" oninput="bd().note=this.value;save()" placeholder="არასავალდებულო"></label>${vOn()?`<div class="f" style="margin-top:12px;align-items:center;gap:10px"><label class="sw"><input type="checkbox" ${B.af?'checked':''} onchange="bd().af=this.checked?1:0;save()"><i></i></label><span>ანგარიშ-ფაქტურა მიღებულია ✓</span></div>`:''}</section>
 <section><div class="hd"><h3>პროდუქტები</h3><span class="f"><button onclick="bClr()" ${B.L.length?'':'disabled'}>გასუფთავება</button></span></div>
 <div class="bps"><input id="bps" placeholder="პროდუქტის ძებნა ან სკანერი: კოდი / სახელი / შტრიხკოდი (მაგ. 100123-XS) + Enter" value="${esc(bps)}" oninput="bFind(this.value)" onkeydown="if(event.key=='Enter')bScan(this.value)" autocomplete="off"><div id="bpr" class="bpr">${bRes()}</div></div><div id="bmsg" class="ivm" style="display:none"></div>
