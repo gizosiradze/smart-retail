@@ -3310,7 +3310,8 @@ if(!on){document.querySelectorAll('.hpt').forEach(e=>e.remove());return}
 document.querySelectorAll('#app button,#md button').forEach(b=>{if(b.querySelector(':scope>.hpt')||(typeof view!='undefined'&&view=='prod'&&b.closest('#app main')))return;
 const p=getComputedStyle(b).position;if(p=='static')b.style.position='relative';
 const l=document.createElement('label'),i=document.createElement('input');l.className='hpt';l.setAttribute('aria-hidden','true');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;
-i.addEventListener('click',e=>e.stopPropagation());i.addEventListener('change',e=>e.stopPropagation());i.addEventListener('input',e=>e.stopPropagation());
+/* a tap on the label also clicks the switch: drop only that second click. A tap on the switch itself must reach the button */
+let dup=0;l.addEventListener('click',e=>{if(e.target===l)dup=1});i.addEventListener('click',e=>{if(dup){dup=0;e.stopPropagation()}});i.addEventListener('change',e=>e.stopPropagation());i.addEventListener('input',e=>e.stopPropagation());
 l.appendChild(i);b.appendChild(l)})}
 let q=0;new MutationObserver(()=>{if(!q){q=1;setTimeout(()=>{q=0;run()},30)}}).observe(document.body,{childList:true,subtree:true});run()})();
 </script>
