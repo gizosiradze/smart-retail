@@ -1152,6 +1152,8 @@ main:has(section.pvo .pt.pp){max-width:1480px}
 #cart #paybtn:disabled{display:none}
 main:has(#cart){padding-bottom:88px}
 }
+/* desktop: the cart card ends where the screen does (--gh), so the page itself never scrolls; without grid-template-rows the row grew with the content */
+@media(min-width:761px) and (min-height:521px){.g2:has(>#cart){grid-template-rows:minmax(0,1fr)}.g2:has(>#cart)>#cart{align-self:stretch;height:auto;min-height:0;margin-bottom:0}.g2:has(>#cart)>section:not(#cart){margin-bottom:0}}
 /* short windows (small laptops, phones in landscape): tighter footer; very short ones use a fixed pay button at the bottom of the cart column */
 @media(min-width:761px) and (max-height:700px){#cart .cbf{padding:8px 16px 14px}#cart .cbx{margin-top:8px}#cart .cs input{padding:9px 12px}#cart #paybtn{height:48px;margin-top:10px!important}#cart .ctot .ctr b:last-child{font-size:26px}}
 @media(min-width:761px) and (max-height:520px){#cart{height:auto;min-height:0}#cart .cbs{max-height:32vh;max-height:32dvh}#cart #paybtn{position:fixed;left:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;width:min(380px,calc(38vw - 16px))!important;margin:0!important;height:46px;box-shadow:0 16px 32px -12px #6d1a2ee6}#cart #paybtn:disabled{display:none}main:has(#cart){padding-bottom:70px}}
