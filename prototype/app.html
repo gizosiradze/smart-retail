@@ -863,7 +863,7 @@ table.pp{font-size:13px;line-height:1.3}
 .xlb{display:inline-flex;align-items:center;gap:6px}@media(min-width:900px){.hd .pbar{flex:1 1 0;min-width:0;flex-wrap:nowrap!important;width:auto}.pbar button{white-space:nowrap}.pbar .xlt{display:none}.pbar .sg2{flex:1 1 0;min-width:0;width:auto;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.pbar .sg2 button{flex:0 0 auto}}.xlb svg{color:#1f8a4c}
 .pcd{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px}.pcd.pcup{background:#dcf3e6;color:#1f8a4c}.pcd.pcdn{background:#fbe0e0;color:#c23b3b}
 .pcmr{margin-top:8px;width:100%}
-@media(max-width:760px){.pch{padding:14px 14px 10px}.pcn b{font-size:16px}.pcp b{font-size:18px}.pctb{padding:0 10px}.pcbody{padding:12px 12px 4px;height:62vh}.pcg{grid-template-columns:1fr}.pcks{grid-template-columns:1fr 1fr}.box:has(.pcm)>button{margin:8px 12px 12px}}
+@media(max-width:760px){.pch{padding:14px 14px 10px}.pcn b{font-size:16px}.pcp b{font-size:18px}.pctb{padding:0 10px;flex-wrap:wrap}.pcbody{padding:12px 12px 4px;height:62vh}.pcg{grid-template-columns:1fr}.pcks{grid-template-columns:1fr 1fr}.box:has(.pcm)>button{margin:8px 12px 12px}}
 @media(max-width:760px){
 .pvc .pt.pp>tbody>tr:not(.xrow):not(.pfr):not(.ft){-webkit-tap-highlight-color:transparent}
 .pvc .pt.pp>tbody>tr:not(.xrow):not(.pfr):not(.ft)>td:first-child{border-radius:14px 0 0 14px}
@@ -2087,8 +2087,18 @@ function pgGo(p){pgN=p;render();const t=document.querySelector('.pt.pp');if(t)t.
 
 /* ---------- პროდუქტის სრული ბარათი (👁) ---------- */
 let pcT='o',pcN=25;
-function pcOpen(id,t){if(!pn(id))return;pcT=t||'o';pcN=25;modal(pcH(pn(id)))}
+function pcOpen(id,t){if(!pn(id))return;pcT=t||'o';pcN=25;pcLx=new Set();modal(pcH(pn(id)))}
 function pcTab(id,t){pcT=t;pcN=25;modal(pcH(pn(id)))}
+/* იარლიყების ბეჭდვა პროდუქტის ფანჯრიდან: რაოდენობა = არჩეული ფილიალების მარაგი; pcLx — მოხსნილი ფილიალები */
+let pcLx=new Set();
+const pcBrs=id=>[...new Set([...BR,...Object.keys(D.st).map(k=>k.split('|')).filter(a=>+a[1]==id).map(a=>a[0])])];
+function pcLbL(id){const R=[];Object.entries(D.st).forEach(([k,v])=>{const a=k.split('|');if(+a[1]==id&&!pcLx.has(a[0]))R.push({pid:id,z:a.slice(2).join('|'),q:v})});const o=z=>szrank(zsp(z).s);R.sort((a,b)=>o(a.z)-o(b.z)||a.z.localeCompare(b.z));return bLabels(R)}
+function pcLbBr(id,i){const b=pcBrs(id)[i];if(!pcLx.delete(b))pcLx.add(b);modal(pcH(pn(id)))}
+function pcLbPrint(id){const L=pcLbL(id);if(!L.length)return;PLB=L;pDo()}
+function pcLbH(p){const id=p.id,L=pcLbL(id),tot=L.reduce((a,x)=>a+x.n,0),pc=prnCfg(),th=pc.ls!='a4',dense=th?L.filter(x=>(pc.lw-4)/(11*String(x.code).length+55)<.19).map(x=>x.code):[];
+return`<div class="pcc"><h4>ფილიალები</h4><div style="display:flex;gap:16px;flex-wrap:wrap">${pcBrs(id).map((b,i)=>`<label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" style="width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--a)" ${pcLx.has(b)?'':'checked'} onchange="pcLbBr(${id},${i})">${esc(b)} <small class="m">(${rnd(tq(p,b))} ${UA[un(p)]})</small></label>`).join('')}</div></div>
+<div class="pcc"><h4>იარლიყები მარაგის მიხედვით</h4><table class="pct2"><tr><th>კოდი</th><th>ფასი</th><th>იარლიყი</th></tr>${L.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${fm(x.price)}</td><td>${x.n}</td></tr>`).join('')||'<tr><td colspan="3" class="m">არჩეულ ფილიალებში მარაგი არ არის</td></tr>'}</table><p class="m" style="font-size:12px;margin:8px 0 0">ზომა: ${th?pc.lw+' × '+pc.lh+' მმ':'A4 ფურცელი'} (იცვლება: მართვა → პრინტერი)</p>${dense.length?`<p style="color:#a8730a;font-size:12.5px;margin:6px 0 0"><b>შტრიხკოდი შეიძლება ვერ წაიკითხოს სკანერმა</b>: კოდი გრძელია ამ ეტიკეტისთვის: ${dense.map(esc).join(', ')}</p>`:''}</div>
+<button class="pri" style="flex:none" ${tot?'':'disabled'} onclick="pcLbPrint(${id})">დაბეჭდვა · ${tot} ეტიკეტი</button>`}
 function pcMore(id){pcN+=25;modal(pcH(pn(id)))}
 function pcD(p){const id=p.id,now=Date.now(),t30=now-30*864e5,O={zq:{},gq:0,rq:0,dq:0,rev:0,pf:0,last:0,first:0,q30:0,br:{},sz:{},co:{},wd:[0,0,0,0,0,0,0],mo:{},rec:[],x:{}};
 D.s.forEach(s=>{const its=s.it.filter(x=>x.pid==id);if(!its.length)return;let sq=0,sa=0;
@@ -2110,7 +2120,7 @@ O.ev.sort((a,b)=>b.t-a.t);O.lp=lg.filter(e=>e.k=='price');
 return O}
 function pcH(p){const O=pcD(p),id=p.id,mg=p.price>0?(p.price-(p.cost||0))/p.price*100:0,dc=O.q30>0?Math.round(O.qt/(O.q30/30)):null,pu0=O.pu[O.pu.length-1],cr=O.cr?{t:O.cr.t,w:O.cr.un}:pu0?{t:pu0.t,w:unm(pu0.u),est:1}:null,lpu=O.pu[0];
 const kp=(a,b,c)=>`<div class="pck"><small>${a}</small><b${c?` class="${c}"`:''}>${b}</b></div>`,rw=(a,b)=>b?`<div class="pcr"><span>${a}</span><span>${b}</span></div>`:'';
-const T=[['o','მიმოხილვა'],['s','გაყიდვები'],['k','მარაგი'],['h','ისტორია']];
+const T=[['o','მიმოხილვა'],['s','გაყიდვები'],['k','მარაგი'],['h','ისტორია'],['l','იარლიყების ბეჭდვა']];
 let B='';
 if(pcT=='o'){B=`<div class="pcks">${kp('გასაყიდი ფასი',p.was?`<s class="m">${fm(p.was)}</s> ${fm(p.price)}`:hasZP(p)?prr(p):fm(p.price))}${kp('თვითღირებულება',fm(p.cost))}${kp('ფასნამატი',mg.toFixed(0)+'%',mg>=0?'gn':'rd')}${kp('მარაგი სულ',O.qt+' '+UA[un(p)])}${kp('გაყიდული',O.gq-O.rq+' '+UA[un(p)])}${kp('ბრუნვა',fm(O.rev))}${kp('მოგება',fm(O.pf),O.pf>=0?'gn':'rd')}${kp('ბოლო გაყიდვა',O.last?fd(ymd(new Date(O.last))):'—')}${(()=>{const r=O.q30/30,f=x=>String(Math.round(x*10)/10);return`<div class="pck" title="ბოლო 30 დღის მონაცემით"><small>საშუალოდ დღეში</small><b>${O.q30?f(r)+' '+UA[un(p)]:'—'}</b>${O.q30?`<small>1 ${UA[un(p)]} ≈ ${f(1/r)} დღეში</small>`:''}</div>`})()}</div>
 <div class="pcg"><div class="pcc"><h4>ზოგადი ინფორმაცია</h4>${rw('შეიქმნა',cr?trDt(cr.t)+(cr.est?' <small class="m">(პირველი შესყიდვა)</small>':''):'')}${rw('ვინ შექმნა',cr?esc(cr.w||'—'):'')}${rw('კატეგორია',esc(p.cat||'სხვა'))}${rw('მომწოდებელი',esc(p.sup||''))}${rw('ერთეული',esc(un(p)))}${rw('ფერები',p.cl&&p.cl.length?p.cl.map(c=>esc(c.k+' '+c.n)).join(', '):'')}${rw('დღგ',p.kv?'იხდის დღგ-ს ('+(p.kr||vRt())+'%)':'')}${rw('ფასდაკლება',p.was?'−'+Math.round((1-p.price/p.was)*100)+'% (იყო '+fm(p.was)+')':'')}</div>
@@ -2127,6 +2137,7 @@ else if(pcT=='k'){const bs=[...new Set([...BR,...Object.keys(O.tot)])],zs=Object
 B=`<div class="pcks">${bs.map(b=>kp(esc(b),(O.tot[b]||0)+' '+UA[un(p)])).join('')}${kp('გზაში',O.transit+' '+UA[un(p)])}${kp('სულ',O.qt+' '+UA[un(p)])}</div>
 <div class="pcc"><h4>მარაგი ვარიანტების მიხედვით</h4><table class="pct2"><tr><th>ვარიანტი</th>${bs.map(b=>`<th>${esc(b)}</th>`).join('')}<th>სულ</th><th>გვეყოფა</th></tr>${zs.map(z=>{const r=O.stk[z],t=bs.reduce((a,b)=>a+(r[b]||0),0);return`<tr><td>${esc(zl(z,p)||'—')}</td>${bs.map(b=>`<td class="${(r[b]||0)<=0?'rd':(r[b]<=2?'or':'')}">${r[b]||0}</td>`).join('')}<td><b>${t}</b></td><td>${O.zc[z]==null?'<span class="m">—</span>':`<span class="${O.zc[z]<7?'rd':O.zc[z]<14?'or':''}"><b>${O.zc[z]?O.zc[z]+' დღე':'ამოიწურა'}</b></span>`}</td></tr>`}).join('')||`<tr><td colspan="${bs.length+3}" class="m">მარაგი არ არის</td></tr>`}</table><p class="m" style="font-size:12px;margin:8px 0 0">წითელი ციფრი — არ არის მარაგში, ნარინჯისფერი — 2 ან ნაკლები. „გვეყოფა“ ითვლება ბოლო 30 დღის გაყიდვებით, თითო ვარიანტზე (ორივე ფილიალის მარაგი ერთად). წითელი — 7 დღეზე ნაკლები, ნარინჯისფერი — 14-ზე ნაკლები.</p></div>
 ${O.tr.length?`<div class="pcc"><h4>გადაზიდვები</h4><table class="pct2"><tr><th>დოკუმენტი</th><th>მარშრუტი</th><th>ცალი</th><th>სტატუსი</th></tr>${O.tr.slice(-6).reverse().map(({d,l})=>`<tr><td>${trNo(d)}</td><td>${esc(d.f)} → ${esc(d.to)}</td><td>${l.q}${l.r!=null&&l.r!=l.q?' → '+l.r:''}</td><td><span class="tg ${(TRS[d.st]||[])[1]&&(TRS[d.st][1].length<3)?TRS[d.st][1]:'n'}">${(TRS[d.st]||[d.st])[0]}</span></td></tr>`).join('')}</table></div>`:''}`}
+else if(pcT=='l')B=pcLbH(p);
 else{const E=O.ev,sl=E.slice(0,pcN),ic={n:'★',p:'₾',s:'▤',b:'＋',t:'⇄'};
 B=`<div class="pcc"><h4>ცვლილებების ისტორია <small class="m">(${E.length})</small></h4>${sl.length?`<div class="pctl">${sl.map(e=>`<div class="pce2 c${e.c}"><span class="pci">${ic[e.c]}</span><div><div>${e.h}</div><small class="m">${trDt(e.t)}${e.w?' · '+esc(e.w):''}${e.s?' · '+e.s:''}</small></div></div>`).join('')}</div>${E.length>pcN?`<button class="pcmr" onclick="pcMore(${id})">მეტის ჩვენება (${E.length-pcN})</button>`:''}`:'<p class="m">ისტორია ჯერ არ არის</p>'}</div>`}
 return`<div class="pcm"><div class="pch">${p.img?`<img src="${p.img}" alt="">`:`<span class="pim pe">▢</span>`}<div class="pcn"><b>${esc(p.name)}</b><small class="m">${esc(p.code)} · ${esc(p.cat||'სხვა')}${p.sup?' · '+esc(p.sup):''}</small></div><div class="pcp">${p.was?`<s class="m">${fm(p.was)}</s> `:''}<b>${hasZP(p)?prr(p):fm(p.price)}</b></div></div><div class="pctb">${T.map(t=>`<button class="${t[0]==pcT?'on':''}" onclick="pcTab(${id},'${t[0]}')">${t[1]}</button>`).join('')}</div><div class="pcbody">${B}</div></div>`}
