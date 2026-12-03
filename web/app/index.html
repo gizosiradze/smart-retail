@@ -2357,6 +2357,9 @@ const box=(t,b)=>modal(`<div style="min-width:min(460px,86vw);display:flex;flex-
 if(C.name<0||C.price<0){box('ფაილი შაბლონს არ ემთხვევა','<p style="margin:0">პირველ რიგში უნდა იყოს სვეტები „'+XLH.name+'" და „'+XLH.price+'". ჩამოტვირთე შაბლონი და შეავსე ის.</p>');return}
 const v=(r,k)=>C[k]<0?'':String(r[C[k]]==null?'':r[C[k]]).trim(),num=x=>{x=String(x==null?'':x).trim().replace(/\s/g,'').replace(',','.');return x===''?NaN:+x};
 const UNM=Object.fromEntries([...UN.map(u=>[u.toLowerCase(),u]),...UN.map(u=>[UA[u].toLowerCase(),u]),...UN.map(u=>[UA[u].toLowerCase().replace(/\.$/,''),u])]);
+const ccOk=c=>/^[A-Z0-9]{1,6}$/.test(c)&&!ALZ.has(c),ccNorm=r=>v(r,'cc').replace(/\.0+$/,'').toUpperCase(),ccAll=new Set(A.slice(1).map(ccNorm).filter(ccOk));
+/* a code the system cannot store (a size name, punctuation) is renamed, so the row and its stock are not lost */
+const ccFix=(c,taken)=>{let b=c.replace(/\+/g,'P').replace(/[^A-Z0-9]/g,'').slice(0,6);if(!b||ALZ.has(b))b=('C'+b).slice(0,6);let x=b,i=2;while(!ccOk(x)||taken.has(x)){const n=String(i++);x=b.slice(0,6-n.length)+n}return x};
 const G=new Map(),W=[],used=new Set(D.p.map(p=>String(p.code)));let last=null;
 A.slice(1).forEach((r,i)=>{const R='რიგი '+(i+2);if(!r||r.every(x=>String(x==null?'':x).trim()==='' ))return;let c=v(r,'code').replace(/\.0+$/,''),n=v(r,'name');
 let g=c?G.get('c:'+c):(!n&&last?last:null);if(!g){if(!c&&!n){W.push(R+': კოდი და სახელი ცარიელია');return}g={code:c,name:n,cat:'',sup:'',unit:'',cost:'',price:NaN,vx:'',zs:[],ns:false,st:'',sk:{},q:{},zp:{},zc:{},cl:[],plain:false,rows:[]};G.set(c?'c:'+c:'n:'+i,g)}last=g;
@@ -2372,7 +2375,7 @@ if(t=='none'){W.push(R+': '+nm0+' — ტიპი „ზომის გარ�
 z=t=='man'?msan(zr0):szin(t,zr0);if(!z||z==NS){W.push(R+': ზომა „'+zr0+'" არ ემთხვევა ტიპს „'+sty(t).n+'"'+(t!='man'?' (ზომა სიიდან უნდა აირჩიო)':''));return}}
 if(z==NS){if(g.zs.length){W.push(R+': '+nm0+' — ზომიან პროდუქტს ზომის გარეშე რიგი აქვს');return}g.ns=true;g.st='none'}
 else{if(g.ns){W.push(R+': '+nm0+' — ზომის გარეშე პროდუქტს ზომა აქვს');return}if(g.st&&g.st!=t){W.push(R+': '+nm0+' — ერთ პროდუქტს ორი სხვადასხვა ზომის ტიპი აქვს ('+sty(g.st).n+' / '+sty(t).n+')');return}g.st=t;if(!g.zs.includes(z))g.zs.push(z)}
-let cc=v(r,'cc').replace(/\.0+$/,'').toUpperCase(),cn=v(r,'cn');if(cc&&(!/^[A-Z0-9]{1,6}$/.test(cc)||ALZ.has(cc))){W.push(R+': ფერის კოდი „'+cc+'" არასწორია (ციფრი ან ლათინური ასო, მაქს. 6, ზომის სახელი არ შეიძლება)');cc=''}if(!cc&&cn)W.push(R+': ფერს „'+cn+'" კოდი არ აქვს — ფერი გამოტოვებულია');if(cc){const o=g.cl.find(x=>x.k==cc);if(!o)g.cl.push({k:cc,n:cn});else if(!o.n&&cn)o.n=cn}
+let cc=v(r,'cc').replace(/\.0+$/,'').toUpperCase(),cn=v(r,'cn');if(cc&&!ccOk(cc)){g.cm=g.cm||new Map();let x=g.cm.get(cc);if(!x){x=ccFix(cc,new Set([...ccAll,...g.cm.values()]));g.cm.set(cc,x);W.push(R+': '+nm0+' — ფერის კოდი „'+cc+'" შეიცვალა: „'+x+'"')}cc=x}if(!cc&&cn)W.push(R+': ფერს „'+cn+'" კოდი არ აქვს — ფერი გამოტოვებულია');if(cc){const o=g.cl.find(x=>x.k==cc);if(!o)g.cl.push({k:cc,n:cn});else if(!o.n&&cn)o.n=cn}
 const kz=cc?(z==NS?cc:z+'-'+cc):z;
 const sk0=v(r,'sku').toUpperCase().replace(/\s/g,'');if(sk0){if(kz==NS)W.push(R+': SKU „'+sk0+'" გამოტოვებულია — ზომის და ფერის გარეშე პროდუქტს ერთი კოდი აქვს (პროდუქტის კოდი)');else if(!SKRE.test(sk0))W.push(R+': SKU „'+sk0+'" არასწორია (ლათინური ასო, ციფრი, . _ / + -, მაქს. 24)');else if(!g.sk[kz])g.sk[kz]=sk0}
 if(z!=NS&&k>0){const x=Math.round(k*100)/100;if(g.zc[z]==null)g.zc[z]=x;else if(g.zc[z]!=x)W.push(R+': '+nm0+' — ზომა „'+z+'" სხვადასხვა ფერს განსხვავებული შესყ. ფასი აქვს, აღებულია პირველი ('+g.zc[z]+')')}
