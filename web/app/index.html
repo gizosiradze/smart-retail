@@ -1049,12 +1049,16 @@ main .tdsc{background:#fff;border:1px solid var(--b);border-radius:16px;padding:
 @media(max-width:760px){header{position:static!important}.tdt{width:100%;gap:8px}.tdt>div{min-width:0}.tdt small{display:block;white-space:nowrap;font-size:min(13px,2.75vw)}.tdrf2{display:flex!important;margin-left:auto;width:40px;height:40px;align-items:center;justify-content:center;flex:none;border-radius:12px}.tdh>.f>.tdrf{display:none}}
 @media print{.tdrf{display:none}}
 
-.pym{width:min(420px,88vw);display:flex;flex-direction:column;gap:14px}
+.pym{width:min(420px,calc(92vw - 44px));display:flex;flex-direction:column;gap:14px}
 .pyh{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 2px}.pyh small{color:var(--m);font-size:12.5px}.pyh b{font-size:32px;letter-spacing:-.02em;color:var(--a);line-height:1.1}
 .pyseg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:#f6efee;border-radius:12px}.pyseg button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:9px!important;padding:9px 8px;font-weight:600;color:var(--m)}.pyseg button.on{background:#fff!important;color:var(--a);box-shadow:0 1px 4px #2a23262e!important}
-.pyg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pyg button{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;padding:10px 12px;min-height:52px;border-radius:14px;font-weight:600}.pyg button.on{border-color:var(--a);background:var(--as);color:var(--a);box-shadow:0 0 0 1px var(--a) inset}
+.pyg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pyg button{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;padding:10px 12px;min-height:52px;border-radius:14px;font-weight:600}.pyg button.on{border-color:var(--a);background:var(--as);color:var(--a);box-shadow:0 0 0 1px var(--a) inset}
 .pyi{flex:none;width:30px;height:30px;border-radius:50%;background:#f3ebe9;color:var(--m);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}.pyg button.on .pyi{background:var(--a);color:#fff}
 .pys .spr{grid-template-columns:minmax(0,1fr) 92px auto auto}.pyc{width:100%;padding:13px 14px;font-size:15.5px}
+#pycw:empty{display:none}#md:has(.pym),#md:has(#psm){z-index:70}.pyk{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--b);border-radius:14px;background:#fdfbfa}.pyk label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:12.5px;font-weight:600;color:var(--m)}.pyk label small{color:var(--a)}
+.pyin{position:relative}.pyin input{width:100%;box-sizing:border-box;padding:10px 40px 10px 14px;font-size:24px;font-weight:700;text-align:right;border-radius:12px;background:#fff;font-variant-numeric:tabular-nums}.pyin input:focus{outline:2px solid var(--a);outline-offset:-1px}.pyin span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--m);pointer-events:none}
+.pyq{display:flex;gap:6px}.pyq button{flex:1 1 0;min-width:0;padding:9px 2px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap}.pyq button.on{border-color:var(--a);background:var(--as);color:var(--a)}
+.pyr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:#f6efee;color:var(--m)}.pyr span{font-size:13px;font-weight:600}.pyr span small{display:block;font-weight:500;opacity:.8}.pyr b{font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}.pyr.ok{background:#e9f7f0;color:#17704f}.pyr.bad{background:#fdeceb;color:#c23b3b}.pyrc{margin-bottom:10px;text-align:left}.pyrc b{font-size:30px}
 /* admin products table: tighter columns so it fits the window without horizontal scrolling */
 .pvo .pt.pp th,.pvo .pt.pp td{padding-left:5px;padding-right:5px}
 .pvo .pt.pp th:nth-child(1),.pvo .pt.pp td:nth-child(1){width:50px;padding-left:8px;padding-right:0}
@@ -1564,21 +1568,29 @@ function setPm(m){pm=m;$('#pmg').innerHTML=pmH()}
 const PMI={'ნაღდი':'₾','ბარათი':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>','ჩარიცხვა':'⇄'};
 const pyIc=m=>PMI[m]||esc(m[0]);
 /* no method is preselected: pyC holds the cashier's own choice */
-let pyC='';const pyOk=()=>spOk()&&(spOn||calc().net<=0||PMS.includes(pyC));
+let pyC='';const pyOk=()=>spOk()&&(spOn||calc().net<=0||PMS.includes(pyC))&&!pyShort();
+/* cash tendered: optional; the change is counted from the cash part of the payment, a smaller amount blocks the sale */
+let pyGot='';const pyDue=()=>r2(spOn?spl.reduce((a,x)=>a+(x.m=='ნაღდი'?+x.a||0:0),0):pyC=='ნაღდი'?calc().net:0),pyNum=()=>r2(parseFloat(pyGot)||0),pyShort=()=>pyDue()>0&&pyGot!==''&&pyNum()<pyDue();
+const pyRes=()=>{const d=pyDue(),g=pyNum(),x=r2(g-d);return pyGot===''?'<div class="pyr"><span>ხურდა</span><b>—</b></div>':x<0?`<div class="pyr bad"><span>აკლია</span><b>${fm(-x)}</b></div>`:`<div class="pyr ok"><span>${x?'დასაბრუნებელი ხურდა':'ხურდა არ სჭირდება'}</span><b>${fm(x)}</b></div>`};
+const pyCash=()=>{const d=pyDue();if(!(d>0))return'';const q=[d,...[5,10,20,50,100,200].filter(v=>v>d).slice(0,4)];return`<div class="pyk"><label for="pygot">მომხმარებლის მოწოდებული თანხა${spOn?` <small>ნაღდით გადასახდელი ${fm(d)}</small>`:''}</label><div class="pyin"><input id="pygot" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${pyGot}" oninput="pyType(this)" onkeydown="if(event.key=='Enter'){event.preventDefault();pyGo()}"><span>₾</span></div><div class="pyq">${q.map((v,i)=>`<button type="button" data-v="${v}" class="${pyGot!==''&&pyNum()==v?'on':''}" onclick="pyBill(${v})">${i?v+' ₾':'ზუსტი'}</button>`).join('')}</div><div id="pyres" aria-live="polite">${pyRes()}</div></div>`};
+function pySync(){const e=$('#pyres');if(e)e.innerHTML=pyRes();document.querySelectorAll('.pyq button').forEach(b=>b.classList.toggle('on',pyGot!==''&&pyNum()==+b.dataset.v));const b=$('#pyok');if(b)b.disabled=!pyOk()}
+function pyType(i){let v=i.value.replace(/,/g,'.').replace(/[^\d.]/g,'');v=(v.match(/^\d{0,6}(\.\d{0,2})?/)||[''])[0];if(v!==i.value)i.value=v;pyGot=v;pySync()}
+function pyBill(v){pyGot=String(v);const i=$('#pygot');if(i)i.value=pyGot;pySync()}
 function pyBody(){const n=calc().net,seg=n>0?`<div class="pyseg"><button class="${spOn?'':'on'}" onclick="pyMode(0)">ერთი მეთოდი</button><button class="${spOn?'on':''}" onclick="pyMode(1)">გაყოფა</button></div>`:'';let b;
 if(n<=0)b='<p class="m" style="text-align:center;margin:6px 0 2px">თანხა სრულად ქულებით იფარება</p>';
 else if(!spOn)b=`<div class="pyg">${PMS.map(m=>`<button class="${m==pyC?'on':''}" onclick="pyPm('${m}')"><span class="pyi">${pyIc(m)}</span><span>${esc(m)}</span></button>`).join('')}</div>`;
 else b=`<div class="pys">${spl.map((x,i)=>`<div class="spr"><select onchange="spl[${i}].m=this.value;pyR()">${PMS.filter(m=>m==x.m||!spl.some(y=>y.m==m)).map(m=>`<option ${m==x.m?'selected':''}>${esc(m)}</option>`).join('')}</select><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${x.a}" oninput="spl[${i}].a=this.value;pyUp()"><button title="დარჩენილის ჩაწერა" onclick="pyFill(${i})">დარჩენილი</button><button class="lk" title="წაშლა" onclick="pyDel(${i})" ${spl.length>2?'':'disabled'}>✕</button></div>`).join('')}${spl.length<PMS.length?'<button class="lk" style="color:var(--a)" onclick="pyAdd()">+ მეთოდის დამატება</button>':''}<div id="spst" class="spst">${spSt()}</div></div>`;
-return`<div class="pyh"><small>გადასახდელი</small><b>${fm(n)}</b></div>${seg}${b}<button class="pri pyc" id="pyok" onclick="pyGo()" ${pyOk()?'':'disabled'}>${n<=0?'დადასტურება':spOn?'გადახდის დადასტურება':PMS.includes(pyC)?esc(pyC)+' · გადახდა':'აირჩიეთ გადახდის მეთოდი'}</button>`}
+return`<div class="pyh"><small>გადასახდელი</small><b>${fm(n)}</b></div>${seg}${b}${n>0?`<div id="pycw">${pyCash()}</div>`:''}<button class="pri pyc" id="pyok" onclick="pyGo()" ${pyOk()?'':'disabled'}>${n<=0?'დადასტურება':spOn?'გადახდის დადასტურება':PMS.includes(pyC)?esc(pyC)+' · გადახდა':'აირჩიეთ გადახდის მეთოდი'}</button>`}
 function pyR(){modal(`<div class="pym">${pyBody()}</div>`)}
-function payOpen(){if(!cart.length)return;spOn=0;spl=[];pyC='';pyR()}
-function pyMode(s){if(!!s==!!spOn)return;if(s){spOn=1;spl=[{m:pm,a:''},{m:PMS.find(x=>x!=pm),a:''}]}else{spOn=0;spl=[]}pyR()}
-function pyPm(m){pm=pyC=m;pyR()}
-function pyUp(){const e=$('#spst');if(e)e.innerHTML=spSt();const b=$('#pyok');if(b)b.disabled=!spOk()}
+function payOpen(){if(!cart.length)return;spOn=0;spl=[];pyC='';pyGot='';pyR()}
+function pyMode(s){if(!!s==!!spOn)return;pyGot='';if(s){spOn=1;spl=[{m:pm,a:''},{m:PMS.find(x=>x!=pm),a:''}]}else{spOn=0;spl=[]}pyR()}
+function pyPm(m){pm=pyC=m;if(m!='ნაღდი')pyGot='';pyR();const i=$('#pygot');if(i&&matchMedia('(pointer:fine)').matches)i.focus()}
+function pyUp(){const e=$('#spst');if(e)e.innerHTML=spSt();const w=$('#pycw');if(w)w.innerHTML=pyCash();const b=$('#pyok');if(b)b.disabled=!spOk()}
 function pyFill(i){spl[i].a=0;const r=spRem();spl[i].a=r>0?r:'';pyR()}
 function pyAdd(){const m=PMS.find(x=>!spl.some(y=>y.m==x));if(m){spl.push({m,a:''});pyR()}}
 function pyDel(i){if(spl.length>2){spl.splice(i,1);pyR()}}
-function pyGo(){if(!pyOk())return;modal();done()}
+/* the change stays on the receipt window while the cashier hands it over; it is not part of the saved receipt */
+function pyGo(){if(!pyOk())return;const d=pyDue(),chg=d>0&&pyGot!==''?{got:pyNum(),back:r2(pyNum()-d)}:null,p0=PSV;modal();done();if(chg&&PSV&&PSV!==p0){const m=$('#psm .psm');if(m)m.insertAdjacentHTML('afterend',`<div class="pyr ok noprint pyrc"><span>დასაბრუნებელი ხურდა<small>მიღებული ${fm(chg.got)}</small></span><b>${fm(chg.back)}</b></div>`)}pyGot=''}
 
 const cname=c=>((c.name||'')+' '+(c.last||'')).trim();
 /* customers & loyalty */
