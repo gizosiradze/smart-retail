@@ -2194,7 +2194,7 @@ function pfIn(e,k){pf[k]=e.value;pgN=1;clearTimeout(psT);const id=e.id;psT=setTi
 // redraw the page around the field being typed in: replacing the field itself makes the phone keyboard jump back to letters
 function typeRender(id){const old=document.getElementById(id),m=document.querySelector('main'),t=document.createElement('template');if(!old||!m){render();return}t.innerHTML=(U.role=='dash'?glNote()+wrBanner():'')+V[view]();const path=[];let a=old,b=t.content.querySelector('#'+id);while(a&&b&&a!==m&&a.tagName==b.tagName){path.push([a,b]);a=a.parentNode;b=b.parentNode}if(a!==m||b!==t.content){render();return}for(const[o,n]of path){const p=o.parentNode,np=n.parentNode,kids=[...np.childNodes],i=kids.indexOf(n);[...p.childNodes].forEach(c=>{if(c!==o)c.remove()});o.before(...kids.slice(0,i));o.after(...kids.slice(i+1));if(o!==old)o.className=n.className}sxWrap()}
 function psIn(e){ps=e.value;pgN=1;clearTimeout(psT);psT=setTimeout(()=>{const c=e.selectionStart;render();const i=$('#ps');if(i){i.focus();i.setSelectionRange(c,c)}},200)}
-function pgGo(p){pgN=p;render();const t=document.querySelector('.pt.pp');if(t)t.scrollIntoView({block:'start',behavior:'smooth'})}
+function pgGo(p){pgN=p;render();const t=document.querySelector('.pt.pp');if(t)t.scrollIntoView({block:'start',behavior:'instant'})}
 
 /* ---------- პროდუქტის სრული ბარათი (👁) ---------- */
 let pcT='o',pcN=25;
