@@ -2745,7 +2745,7 @@ document.addEventListener('scroll',hide,true);document.addEventListener('click',
 function pvn(){const e=$('#pvn');if(!e)return;if(!vOn()){e.innerHTML='';return}const k=+$('#pk').value||0,p=+$('#pp').value||0,sp=$('#pgs').value,x=$('#pvx')?+$('#pvx').value:0;e.innerHTML='დღგ-ს გარეშე: შესყ. <b>'+fm(vSup(sp)?k-vEx(k,vRt()):k)+'</b> · გასაყ. <b>'+fm(x?p:p-vEx(p,vRt()))+'</b>'}
 function pzph(){const v=+$('#pp').value||'';document.querySelectorAll('.zpd .pzp').forEach(i=>i.placeholder=v)}
 function pcalc(w){pzph();pcalc0(w)}
-function pcalc0(w){const k=+$('#pk').value,u=$('#pu'),p=$('#pp'),x=$('#pvx')?+$('#pvx').value:0,c=vCU(k,$('#pgs').value),f=vFx(x);if(w=='p'){if(c>0&&p.value)u.value=((+p.value/f-c)/c*100).toFixed(1)}else if(c>0&&u.value!=='')p.value=(c*(1+u.value/100)*f).toFixed(2);pvn()}
+function pcalc0(w){const k=+$('#pk').value,u=$('#pu'),p=$('#pp'),x=$('#pvx')?+$('#pvx').value:0,c=vCU(k,$('#pgs').value),f=vFx(x);if(w!='u'){if(c>0&&p.value)u.value=((+p.value/f-c)/c*100).toFixed(1)}else if(c>0&&u.value!=='')p.value=(c*(1+u.value/100)*f).toFixed(2);pvn()}
 const zo=p=>(p?PZ(p):[NS]).map(z=>`<option value="${esc(z)}">${esc(zl(z,p)||z)}</option>`).join('');
 /* purchases / goods receiving */
 let bT='n',bq='',bbr='',bsf='',bper=30,bps='',BD=[];
