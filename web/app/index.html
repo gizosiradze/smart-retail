@@ -3303,7 +3303,7 @@ document.addEventListener('scroll',hide,true);})();
 const css=document.createElement('style');css.textContent='.hpt{position:absolute;inset:0;margin:0;padding:0;overflow:hidden;opacity:0;border-radius:inherit;-webkit-tap-highlight-color:transparent}.hpt input{position:absolute;left:0;top:0;margin:0}';document.head.appendChild(css);
 function run(){const on=typeof U!=='undefined'&&U&&U.role=='dash';
 if(!on){document.querySelectorAll('.hpt').forEach(e=>e.remove());return}
-document.querySelectorAll('#app button,#md button').forEach(b=>{if(b.querySelector(':scope>.hpt'))return;
+document.querySelectorAll('#app button,#md button').forEach(b=>{if(b.querySelector(':scope>.hpt')||(typeof view!='undefined'&&view=='prod'&&b.closest('#app main')))return;
 const p=getComputedStyle(b).position;if(p=='static')b.style.position='relative';
 const l=document.createElement('label'),i=document.createElement('input');l.className='hpt';l.setAttribute('aria-hidden','true');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;
 i.addEventListener('click',e=>e.stopPropagation());i.addEventListener('change',e=>e.stopPropagation());i.addEventListener('input',e=>e.stopPropagation());
