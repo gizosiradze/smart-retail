@@ -2358,8 +2358,8 @@ function addRow(v){$('#nrb').insertAdjacentHTML('beforeend',rowH(v));rnum();cons
 function rnext(el){const t=addRow();t.querySelector('.fn').focus()}
 function rdel(b){const tr=rt(b);if(document.querySelectorAll('.nr').length<2){addRow()}delete NPI[tr.dataset.r];tr.remove();rnum()}
 function rdup(b){const t=rt(b),g=c=>t.querySelector(c),z=rz(t),n=addRow({img:NPI[t.dataset.r],cat:g('.fg').value,sup:g('.fs').value,unit:g('.fut').value,vx:g('.fvx')?g('.fvx').value:'',cost:g('.fk').value,u:g('.fu').value,price:g('.fp').value,st:z.st,ns:z.ns,zs:z.zs,zp:JSON.parse(t.dataset.zp||'{}'),co:rcg(t).on,cl:rcg(t).l});t.after(n);rnum();n.querySelector('.fn').focus()}
-function rused(){return new Set([...D.p.map(p=>String(p.code)),...[...document.querySelectorAll('.fc')].map(i=>i.value.trim()).filter(Boolean)])}
-function rnew(u){let c;do{c=String(100000+Math.floor(Math.random()*900000))}while(u.has(c));u.add(c);return c}
+function rused(){return new Set([...[...D.p,...(D.dp||[])].map(p=>String(p.code)),...[...document.querySelectorAll('.fc')].map(i=>i.value.trim()).filter(Boolean)])}
+function rnew(u){let c,i=0;do{const b=++i>500?100000:10000;c=String(b+Math.floor(Math.random()*b*9))}while(u.has(c));u.add(c);return c}
 function rgen(b){b.parentElement.querySelector('.fc').value=rnew(rused())}
 function rgenAll(){const u=rused();document.querySelectorAll('.nr').forEach(t=>{const i=t.querySelector('.fc');if(!i.value.trim()&&t.querySelector('.fn').value.trim())i.value=rnew(u)})}
 function rcalc(el,w){rcalc0(el,w);xph(rt(el))}
