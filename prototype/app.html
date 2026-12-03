@@ -808,7 +808,7 @@ table.xpt th:nth-child(6),table.xpt td:nth-child(6),table.xpt th:nth-child(7),ta
 @media(max-width:560px){.dch.dd .dch-x span.xd:not(.xm){visibility:hidden}.dch.dd .dch-x span.xm:not(.xd){display:block}.dch.dd{grid-template-columns:30px minmax(0,1fr)}.dch.dd .dch-b .br{left:16%;right:16%}.dch.dd .dch-b .pm{left:4%;right:4%}}
 .dm{display:none}@media(max-width:760px){.dsm.dsd .dm{display:inline}}
 .pce{color:var(--m)!important}.pce:hover{color:var(--a)!important}
-.box:has(.pcm){padding:0;overflow:hidden;width:min(900px,96vw);max-height:92vh;display:flex;flex-direction:column}.box:has(.pcm)>button{margin:10px 18px 14px;align-self:flex-end}
+.box:has(.pcm){padding:0;overflow:hidden;width:min(900px,96vw);max-height:92vh;display:flex;flex-direction:column}.box:has(.pcm)>button{display:none}.pcft{display:flex;justify-content:flex-end;gap:8px;padding:10px 18px 14px}
 .pcm{display:flex;flex-direction:column;min-height:0;flex:1}
 .pch{display:flex;align-items:center;gap:14px;padding:18px 22px 12px}.pch img,.pch .pim{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}.pcn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.pcn b{font-size:19px;line-height:1.2}.pcp{text-align:right;white-space:nowrap}.pcp b{font-size:22px;color:var(--a)}
 .pctb{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--b);overflow-x:auto}.pctb button{background:none!important;color:var(--m)!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:9px 12px!important;font-weight:600;box-shadow:none!important;white-space:nowrap}.pctb button.on{color:var(--a)!important;border-bottom-color:var(--a)!important}
@@ -866,7 +866,7 @@ table.pp{font-size:13px;line-height:1.3}
 .xlb{display:inline-flex;align-items:center;gap:6px}@media(min-width:900px){.hd .pbar{flex:1 1 0;min-width:0;flex-wrap:nowrap!important;width:auto}.pbar button{white-space:nowrap}.pbar .xlt{display:none}.pbar .sg2{flex:1 1 0;min-width:0;width:auto;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.pbar .sg2 button{flex:0 0 auto}}.xlb svg{color:#1f8a4c}
 .pcd{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px}.pcd.pcup{background:#dcf3e6;color:#1f8a4c}.pcd.pcdn{background:#fbe0e0;color:#c23b3b}
 .pcmr{margin-top:8px;width:100%}
-@media(max-width:760px){.pch{padding:14px 14px 10px}.pcn b{font-size:16px}.pcp b{font-size:18px}.pctb{padding:0 10px;flex-wrap:wrap}.pcbody{padding:12px 12px 4px;height:62vh}.pcg{grid-template-columns:1fr}.pcks{grid-template-columns:1fr 1fr}.box:has(.pcm)>button{margin:8px 12px 12px}}
+@media(max-width:760px){.pch{padding:14px 14px 10px}.pcn b{font-size:16px}.pcp b{font-size:18px}.pctb{padding:0 10px;flex-wrap:wrap}.pcbody{padding:12px 12px 4px;height:62vh}.pcg{grid-template-columns:1fr}.pcks{grid-template-columns:1fr 1fr}.pcft{padding:8px 12px 12px}}
 @media(max-width:760px){
 .pvc .pt.pp>tbody>tr:not(.xrow):not(.pfr):not(.ft){-webkit-tap-highlight-color:transparent}
 .pvc .pt.pp>tbody>tr:not(.xrow):not(.pfr):not(.ft)>td:first-child{border-radius:14px 0 0 14px}
@@ -2165,7 +2165,15 @@ ${O.tr.length?`<div class="pcc"><h4>გადაზიდვები</h4><table
 else if(pcT=='l')B=pcLbH(p);
 else{const E=O.ev,sl=E.slice(0,pcN),ic={n:'★',p:'₾',s:'▤',b:'＋',t:'⇄'};
 B=`<div class="pcc"><h4>ცვლილებების ისტორია <small class="m">(${E.length})</small></h4>${sl.length?`<div class="pctl">${sl.map(e=>`<div class="pce2 c${e.c}"><span class="pci">${ic[e.c]}</span><div><div>${e.h}</div><small class="m">${trDt(e.t)}${e.w?' · '+esc(e.w):''}${e.s?' · '+e.s:''}</small></div></div>`).join('')}</div>${E.length>pcN?`<button class="pcmr" onclick="pcMore(${id})">მეტის ჩვენება (${E.length-pcN})</button>`:''}`:'<p class="m">ისტორია ჯერ არ არის</p>'}</div>`}
-return`<div class="pcm"><div class="pch">${p.img?`<img src="${p.img}" alt="">`:`<span class="pim pe">▢</span>`}<div class="pcn"><b>${esc(p.name)}</b><small class="m">${esc(p.code)} · ${esc(p.cat||'სხვა')}${p.sup?' · '+esc(p.sup):''}</small></div><div class="pcp">${p.was?`<s class="m">${fm(p.was)}</s> `:''}<b>${hasZP(p)?prr(p):fm(p.price)}</b></div></div><div class="pctb">${T.map(t=>`<button class="${t[0]==pcT?'on':''}" onclick="pcTab(${id},'${t[0]}')">${t[1]}</button>`).join('')}</div><div class="pcbody">${B}</div></div>`}
+return`<div class="pcm"><div class="pch">${p.img?`<img src="${p.img}" alt="">`:`<span class="pim pe">▢</span>`}<div class="pcn"><b>${esc(p.name)}</b><small class="m">${esc(p.code)} · ${esc(p.cat||'სხვა')}${p.sup?' · '+esc(p.sup):''}</small></div><div class="pcp">${p.was?`<s class="m">${fm(p.was)}</s> `:''}<b>${hasZP(p)?prr(p):fm(p.price)}</b></div></div><div class="pctb">${T.map(t=>`<button class="${t[0]==pcT?'on':''}" onclick="pcTab(${id},'${t[0]}')">${t[1]}</button>`).join('')}</div><div class="pcbody">${B}</div><div class="pcft">${can('padd')?`<button type="button" onclick="pcCopy(${id})" title="ახალი პროდუქტი ამ პროდუქტის მონაცემებით">⧉ კოპირება</button>`:''}<button type="button" onclick="modal()">დახურვა</button></div></div>`}
+/* copy a product into the new-product form: sizes, purchase and sale prices (by size too), supplier, category, unit */
+function pcCopy(id){if(!need('padd'))return;const p=pn(id),S=bSizes(p),O=pcD(p),zc={},zp={},src=(p.was&&p.zpw)||p.zp||{};
+let t=!p.sz?'none':p.st&&p.st!='none'?p.st:'alpha';const zs=p.sz?PZS(p).slice():[];if(t!='none'&&t!='man'&&!zs.every(s=>(sty(t).l||[]).includes(s)))t='man';
+S.forEach(s=>{const x=O.pu.find(x=>zsp(x.z).s==s);if(x&&x.c>0&&x.c!=p.cost)zc[s]=x.c;if(+src[s]>0)zp[s]=+src[s]});
+const v={cat:p.cat,sup:p.sup,unit:un(p),vx:p.vx?'1':'',cost:p.cost||'',price:p.was||p.price,st:t,ns:t=='none',zs,zp,zc};
+dsave();const d=getD(),old=d?d.rows:[];modal();view='prod';np=1;DRB=0;render();const b=$('#dbn');if(b)b.remove();
+$('#nrb').innerHTML=[...old,v].map(rowH).join('');rnum();const tr=[...document.querySelectorAll('.nr')].pop();rcalc(tr.querySelector('.fp'),'p');dsave();
+tr.scrollIntoView({block:'center'});tr.querySelector('.fn').focus({preventScroll:true})}
 function setP(id,f,v){if(!need('padd')){render();return}v=+v;if(!(v>=0))return;if(f=='price')delete pn(id).was;pn(id)[f]=v;save();render()}
 let np=0;
 const DK='rms1_draft';let DRB=0,DRR=0,DT=null;
