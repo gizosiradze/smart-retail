@@ -2310,11 +2310,11 @@ else if(pcT=='p')B=pcPrH(p,O);
 else{const E=O.ev,sl=E.slice(0,pcN),ic={n:'★',p:'₾',s:'▤',b:'＋',t:'⇄'};
 B=`<div class="pcc"><h4>ცვლილებების ისტორია <small class="m">(${E.length})</small></h4>${sl.length?`<div class="pctl">${sl.map(e=>`<div class="pce2 c${e.c}"><span class="pci">${ic[e.c]}</span><div><div>${e.h}</div><small class="m">${trDt(e.t)}${e.w?' · '+esc(e.w):''}${e.s?' · '+e.s:''}</small></div></div>`).join('')}</div>${E.length>pcN?`<button class="pcmr" onclick="pcMore(${id})">მეტის ჩვენება (${E.length-pcN})</button>`:''}`:'<p class="m">ისტორია ჯერ არ არის</p>'}</div>`}
 return`<div class="pcm"><div class="pch">${p.img?`<img src="${p.img}" alt="">`:`<span class="pim pe">▢</span>`}<div class="pcn"><b>${esc(p.name)}</b><small class="m">${esc(p.code)} · ${esc(p.cat||'სხვა')}${p.sup?' · '+esc(p.sup):''}</small></div><div class="pcp">${p.was?`<s class="m">${fm(p.was)}</s> `:''}<b>${hasZP(p)?prr(p):fm(p.price)}</b></div></div><div class="pctb">${T.map(t=>`<button class="${t[0]==pcT?'on':''}" onclick="pcTab(${id},'${t[0]}')">${t[1]}</button>`).join('')}</div><div class="pcbody">${B}</div><div class="pcft">${can('padd')?`<button type="button" onclick="pcCopy(${id})" title="ახალი პროდუქტი ამ პროდუქტის მონაცემებით">⧉ კოპირება</button>`:''}<button type="button" onclick="modal()">დახურვა</button></div></div>`}
-/* copy a product into the new-product form: sizes, purchase and sale prices (by size too), supplier, category, unit */
+/* copy a product into the new-product form: sizes, colors, purchase and sale prices (by size too), supplier, category, unit */
 function pcCopy(id){if(!need('padd'))return;const p=pn(id),S=bSizes(p),O=pcD(p),zc={},zp={},src=(p.was&&p.zpw)||p.zp||{};
 let t=!p.sz?'none':p.st&&p.st!='none'?p.st:'alpha';const zs=p.sz?PZS(p).slice():[];if(t!='none'&&t!='man'&&!zs.every(s=>(sty(t).l||[]).includes(s)))t='man';
 S.forEach(s=>{const x=O.pu.find(x=>zsp(x.z).s==s);if(x&&x.c>0&&x.c!=p.cost)zc[s]=x.c;if(+src[s]>0)zp[s]=+src[s]});
-const v={cat:p.cat,sup:p.sup,unit:un(p),vx:p.vx?'1':'',cost:p.cost||'',price:p.was||p.price,st:t,ns:t=='none',zs,zp,zc};
+const v={cat:p.cat,sup:p.sup,unit:un(p),vx:p.vx?'1':'',cost:p.cost||'',price:p.was||p.price,st:t,ns:t=='none',zs,zp,zc,co:!!(p.cl&&p.cl.length),cl:(p.cl||[]).map(c=>({k:c.k,n:c.n}))};
 dsave();const d=getD(),old=d?d.rows:[];modal();view='prod';np=1;DRB=0;render();const b=$('#dbn');if(b)b.remove();
 $('#nrb').innerHTML=[...old,v].map(rowH).join('');rnum();const tr=[...document.querySelectorAll('.nr')].pop();rcalc(tr.querySelector('.fp'),'p');dsave();
 tr.scrollIntoView({block:'center'});tr.querySelector('.fn').focus({preventScroll:true})}
