@@ -21,7 +21,7 @@ function makeContext() {
     addEventListener() {}, setAttribute() {}, getAttribute() { return null }, remove() {}, focus() {}, closest() { return null },
     getContext() { return {} }, getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 } }, scrollBy() {} }, {});
   const document = { querySelector: () => el(), querySelectorAll: () => [], getElementById: () => null, addEventListener() {}, removeEventListener() {},
-    createElement: () => el(), body: el(), documentElement: el(), activeElement: null };
+    createElement: () => el(), head: el(), body: el(), documentElement: el(), activeElement: null };
   const ctx = { document, sessionStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v) }, removeItem: k => { delete store[k] } },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, navigator: { onLine: true }, matchMedia: () => ({ matches: false }),
     addEventListener() {}, innerWidth: 1280, innerHeight: 800, location: { hash: '', pathname: '/app/' }, parent: { postMessage() {} },
