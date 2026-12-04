@@ -804,7 +804,7 @@ header .lgo{display:none}@media(max-width:640px){header:has(.hbr)>button.lgx{dis
 .txits{background:#fff;border:1px solid var(--b);border-radius:12px;padding:2px 14px}
 .txit{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1eae8}.txit:last-child{border-bottom:0}
 .txlf{display:block;margin-top:2px;font-size:12px;color:#2e7d4f}.txlf.lo{color:#b7701a}.txlf.z{color:#c23b3b}
-.txit .pim{width:44px;height:44px;border-radius:9px;object-fit:cover;flex:none}.txnm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.txnm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txam{white-space:nowrap}.txam.ng{color:#c23b3b}
+.txit .pim{width:44px;height:44px;border-radius:9px;object-fit:cover;flex:none}.txnm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.txnm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txnm{cursor:pointer;-webkit-tap-highlight-color:transparent}.txnm.op b{white-space:normal;overflow:visible;overflow-wrap:anywhere}.txam{white-space:nowrap}.txam.ng{color:#c23b3b}
 .txr{background:#fff;border:1px solid var(--b);border-radius:12px;padding:14px 16px;align-self:start;display:flex;flex-direction:column;gap:10px}
 .txpay{display:flex;flex-wrap:wrap;gap:6px}.txsm{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--b);padding-top:10px}
 .txs{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--m)}.txs b{color:var(--t);font-weight:600}.txs b.gn{color:#1f8a4c}
@@ -1888,6 +1888,8 @@ const dp=d.pv!=null&&d.pv>0?(d.v-d.pv)/d.pv*100:null;
 t.innerHTML=`<b>${esc(d.l)}</b><div${sel('r')}><span>ბრუნვა</span><span>${fm(d.r)}</span></div><div${sel('p')}><span>მოგება</span><span>${fm(d.pf)}</span></div><div${sel('c')}><span>ჩეკები</span><span>${d.c}</span></div>${d.pv!=null&&d.pv>0?`<div style="border-top:1px solid #ffffff30;margin-top:5px;padding-top:6px"><small>წინა პერიოდი</small><span>${f(d.pv)}${dp!=null?` <span style="color:${dp>=0?'#7ee0b5':'#ff9a9a'}">${dp>=0?'+':''}${dp.toFixed(0)}%</span>`:''}</span></div>`:''}`;
 t.style.display='block';const pw=t.parentElement.clientWidth,cx=el.offsetLeft+el.offsetWidth/2,w=t.offsetWidth;t.style.left=Math.max(0,Math.min(cx-w/2,pw-w))+'px'}
 function dHide(){const t=$('#dtip');if(t)t.style.display='none'}
+/* transaction details: tap a cut-off product name to see all of it */
+document.addEventListener('click',e=>{const n=e.target.closest('.txnm');n&&n.classList.toggle('op')});
 document.addEventListener('click',e=>{const n=e.target.closest('.tdpn');document.querySelectorAll('.tdpn.op').forEach(x=>x!=n&&x.classList.remove('op'));n&&n.classList.toggle('op')});
 const WDN=['ორშაბათი','სამშაბათი','ოთხშაბათი','ხუთშაბათი','პარასკევი','შაბათი','კვირა'],WDS=['ორშ','სამ','ოთხ','ხუთ','პარ','შაბ','კვი'];
 function tmBox(S,mode){const n=mode=='h'?24:7,B=Array.from({length:n},()=>({r:0,c:0}));S.forEach(x=>{const d=new Date(x.t),i=mode=='h'?d.getHours():(d.getDay()+6)%7;B[i].r+=x.tot;if(!x.ret)B[i].c++});
