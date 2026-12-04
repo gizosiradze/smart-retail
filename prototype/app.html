@@ -2564,18 +2564,18 @@ it.forEach(x=>{if(x.q<0&&r.def)return;const z=vcur(x.pid,x.z),k=r.b+'|'+x.pid+'|
 let PIMG='';
 function imgF(src){PIMG=src||'';return `<div class="fl">სურათი<span class="f" style="flex-wrap:nowrap;gap:10px"><span id="pvw" class="pim big">${src?`<img src="${src}" alt="">`:'▢'}</span><label class="zk" style="cursor:pointer">ატვირთვა<input type="file" accept="image/*" hidden onchange="pimg(this)"></label><button type="button" class="lk" onclick="PIMG='';$('#pvw').innerHTML='▢'">წაშლა</button></span></div>`}
 function pimg(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const m=new Image();m.onload=()=>{const s=360,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),k=Math.min(m.width,m.height),sx=(m.width-k)/2,sy=(m.height-k)/2;x.drawImage(m,sx,sy,k,k,0,0,s,s);PIMG=c.toDataURL('image/jpeg',.82);$('#pvw').innerHTML=`<img src="${PIMG}" alt="">`};m.src=r.result};r.readAsDataURL(f)}
-(function(){let z,t,tt,sh=0,sx=0,sy=0;const mk=()=>{if(!z){z=document.createElement('div');z.id='zoomp';z.innerHTML='<img alt="">';document.body.appendChild(z)}return z};
-const hide=()=>{clearTimeout(t);clearTimeout(tt);sh=0;if(z)z.classList.remove('on')};
+(function(){let z,t,op=0,bk=0,sx=0,sy=0,st=0,ti=null;const mk=()=>{if(!z){z=document.createElement('div');z.id='zoomp';z.innerHTML='<img alt="">';document.body.appendChild(z)}return z};
+const hide=()=>{clearTimeout(t);op=0;if(z)z.classList.remove('on')};
 const SEL='img.pim,.pim.big img',fnd=e=>{const n=e.target;return n&&n.closest?n.closest(SEL):null};
-const show=i=>{const p=mk(),im=p.firstChild;im.src=i.src;const r=i.getBoundingClientRect(),S=220,g=12;let x=r.right+g,y=r.top+r.height/2-S/2;if(x+S>innerWidth-8)x=r.left-S-g;if(x<8)x=Math.max(8,Math.min(r.left,innerWidth-S-8));y=Math.max(8,Math.min(y,innerHeight-S-8));p.style.left=x+'px';p.style.top=y+'px';p.style.transformOrigin=(x>r.left?'left':'right')+' center';p.classList.add('on')};
-document.addEventListener('mouseover',e=>{if(sh)return;const i=fnd(e);if(!i||!i.src)return;clearTimeout(t);t=setTimeout(()=>show(i),120)});
-document.addEventListener('mouseout',e=>{if(fnd(e)&&!sh)hide()});
-document.addEventListener('touchstart',e=>{const i=fnd(e);if(!i||!i.src||e.touches.length>1)return;const q=e.touches[0];sx=q.clientX;sy=q.clientY;clearTimeout(tt);tt=setTimeout(()=>{sh=1;show(i)},350)},{passive:true});
-document.addEventListener('touchmove',e=>{if(!tt&&!sh)return;const q=e.touches[0];if(!sh&&Math.hypot(q.clientX-sx,q.clientY-sy)>10){clearTimeout(tt);tt=0}},{passive:true});
-const te=()=>{clearTimeout(tt);tt=0;if(sh){setTimeout(hide,700);sh=2}};document.addEventListener('touchend',te);document.addEventListener('touchcancel',te);
-document.addEventListener('click',e=>{if(sh==2&&fnd(e)){e.preventDefault();e.stopPropagation();hide()}},true);
-document.addEventListener('contextmenu',e=>{if(fnd(e)&&(sh||tt))e.preventDefault()});
-document.addEventListener('scroll',()=>{if(!sh)hide()},true);document.addEventListener('click',e=>{if(!sh)hide()},true)})();
+const TSEL='.pc img.pim,#cart img.pim',tfnd=e=>{const n=e.target;return n&&n.closest?n.closest(TSEL):null};
+const show=(i,tc)=>{const p=mk(),im=p.firstChild;im.src=i.src;const r=i.getBoundingClientRect(),S=tc?Math.min(innerWidth-32,innerHeight-32,340):220,g=12;p.style.width=p.style.height=S+'px';let x,y;if(tc){x=(innerWidth-S)/2;y=(innerHeight-S)/2;p.style.transformOrigin='center'}else{x=r.right+g;y=r.top+r.height/2-S/2;if(x+S>innerWidth-8)x=r.left-S-g;if(x<8)x=Math.max(8,Math.min(r.left,innerWidth-S-8));y=Math.max(8,Math.min(y,innerHeight-S-8));p.style.transformOrigin=(x>r.left?'left':'right')+' center'}p.style.left=x+'px';p.style.top=y+'px';p.classList.add('on')};
+document.addEventListener('mouseover',e=>{if(op||Date.now()-bk<700)return;const i=fnd(e);if(!i||!i.src)return;clearTimeout(t);t=setTimeout(()=>show(i,0),120)});
+document.addEventListener('mouseout',e=>{if(fnd(e)&&!op)hide()});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1){ti=null;return}const q=e.touches[0];sx=q.clientX;sy=q.clientY;st=Date.now();ti=tfnd(e)||(op?'x':null)},{passive:true});
+document.addEventListener('touchmove',e=>{const q=e.touches[0];if(ti&&Math.hypot(q.clientX-sx,q.clientY-sy)>10)ti=null},{passive:true});
+document.addEventListener('touchend',e=>{if(!ti||Date.now()-st>600){ti=null;return}const w=ti;ti=null;bk=Date.now();if(w==='x'){hide();return}if(w.src){clearTimeout(t);show(w,1);op=1}},true);
+document.addEventListener('click',e=>{if(Date.now()-bk<700){e.preventDefault();e.stopPropagation();return}hide()},true);
+document.addEventListener('scroll',()=>{if(!op)hide()},true)})();
 function pvn(){const e=$('#pvn');if(!e)return;if(!vOn()){e.innerHTML='';return}const k=+$('#pk').value||0,p=+$('#pp').value||0,sp=$('#pgs').value,x=$('#pvx')?+$('#pvx').value:0;e.innerHTML='დღგ-ს გარეშე: შესყ. <b>'+fm(vSup(sp)?k-vEx(k,vRt()):k)+'</b> · გასაყ. <b>'+fm(x?p:p-vEx(p,vRt()))+'</b>'}
 function pzph(){const v=+$('#pp').value||'';document.querySelectorAll('.zpd .pzp').forEach(i=>i.placeholder=v)}
 function pcalc(w){pzph();pcalc0(w)}
