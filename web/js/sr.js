@@ -34,6 +34,8 @@
   const REFRESH_MS = 15000;
   const TOKEN_KEY = 'sr_session';
 
+  // U is declared by the page's main script, which runs after this file: timers and events can fire before it
+  const user = () => typeof U === 'undefined' ? null : U;
   const roleL = r => r === 'admin' ? 'a' : r === 'cashier' ? 'c' : 'w';
   let token = null, exp = 0, me = null, role = 'c';
   let snap = {}, snapSt = {}, snapKv = {}, loaded = new Set(), cursors = {}, fetchedAt = {};
@@ -233,12 +235,12 @@
       loaded: [...loaded], blk: { ...blk }, inflight };
   }
   function persistSoon(ms) {
-    if (!on || !U || ro || !idbOk) return;
+    if (!on || !user() || ro || !idbOk) return;
     clearTimeout(pTimer); pTimer = setTimeout(persistNow, ms == null ? 400 : ms);
   }
   // resolves when the copy is written (a sale is "kept on this device" only after that)
   function persistNow() {
-    if (!on || !U || !me || ro || !idbOk) return Promise.resolve();
+    if (!on || !user() || !me || ro || !idbOk) return Promise.resolve();
     clearTimeout(pTimer);
     if (persisting) return persisting.then(persistNow);
     const d = diff();
@@ -277,7 +279,7 @@
 
   // back online (or just opened with unsent changes): send what waits, then catch up with the other devices
   async function resume() {
-    if (!on || !U || ro || resuming || navigator.onLine === false) return;
+    if (!on || !user() || ro || resuming || navigator.onLine === false) return;
     resuming = true;
     try {
       if (!token || exp * 1000 < Date.now() + 30000) { expired(); return }     // sends and refreshes after the password
@@ -297,7 +299,7 @@
 
   // small status mark: offline, and how much waits to be sent
   function chip() {
-    if (!on || !U || ro) { const o = document.getElementById('srof'); if (o) o.remove(); return }
+    if (!on || !user() || ro) { const o = document.getElementById('srof'); if (o) o.remove(); return }
     const off = navigator.onLine === false || Date.now() - netFailAt < 15000;
     if (off) hadOffline = true;
     let b = document.getElementById('srof');
@@ -356,7 +358,7 @@
 
   const readable = c => READ[c] && READ[c].includes(role);
   const needFor = v => [...new Set([...(BY_VIEW[v] || [])])].filter(readable);
-  function ready(v) { return !on || !U || needFor(v).every(c => loaded.has(c)) }
+  function ready(v) { return !on || !user() || needFor(v).every(c => loaded.has(c)) }
   // one load at a time; a screen opened meanwhile waits for it (it usually brings that screen's data too)
   let ensuring = null, loadErr = '';
   function load(want) {
@@ -371,7 +373,7 @@
   const ensure = v => load(needFor(v).filter(c => !loaded.has(c)));
   // waits its turn behind a screen's own load, then brings whatever is still missing
   function prefetch() {
-    if (!on || !U || !token || loadErr) return;
+    if (!on || !user() || !token || loadErr) return;
     if (ensuring) { ensuring.then(prefetch); return }
     load([...new Set(Object.values(BY_VIEW).flat())].filter(c => readable(c) && !loaded.has(c)));
   }
@@ -379,7 +381,7 @@
   // background refresh of what the current screen shows (changes made on other devices)
   let refreshing = false;
   function touch(v) {
-    if (!on || !U || refreshing || pushing || pending) return;
+    if (!on || !user() || refreshing || pushing || pending) return;
     const list = [...CORE, ...needFor(v)].filter(c => (c === 'st' || c === 'kv' || READ[c].includes(role)) && loaded.has(c)
       && Date.now() - (fetchedAt[c] || 0) > REFRESH_MS);
     if (!list.length) return;
@@ -459,7 +461,7 @@
     return { up, upJ, rm, st, kv, local };
   }
   const empty = d => !Object.keys(d.up).length && !Object.keys(d.rm).length && !Object.keys(d.st).length && !Object.keys(d.kv).length;
-  function dirty() { return on && U && !ro && !empty(diff()) }
+  function dirty() { return on && user() && !ro && !empty(diff()) }
 
   // after a confirmed push (or a load), the current state becomes the baseline
   function rebase() { rebaseColls(COLLS); snapSt = Object.fromEntries(Object.entries(D.st || {}).map(([k, v]) => [k, +v || 0]));
@@ -514,7 +516,7 @@
 
   let photoFail = [];
   async function push() {
-    if (!U || !token) return;
+    if (!user() || !token) return;
     pushing = true;
     try {
       do {
@@ -656,7 +658,7 @@
   // Some screens change data right after calling save() (e.g. the daily-goal check after a sale);
   // pick those changes up a moment later instead of waiting for the next action.
   setInterval(() => {
-    if (!on || !U || !token || pushing || resuming || navigator.onLine === false) return;
+    if (!on || !user() || !token || pushing || resuming || navigator.onLine === false) return;
     if (Date.now() - netFailAt < 8000) return;          // the server did not answer a moment ago: do not hammer it
     if (inflight || dirty()) save(); else if (netFailAt) resume();
   }, 3000);
@@ -864,7 +866,7 @@
   }
 
   async function annCheck(force) {
-    if (!on || !U || !token || ro || annBusy || me.user.role !== 'admin') return;
+    if (!on || !user() || !token || ro || annBusy || me.user.role !== 'admin') return;
     if (!force && Date.now() - annAt < 60000) return;
     annBusy = true; annAt = Date.now();
     try {
