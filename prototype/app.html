@@ -1431,7 +1431,7 @@ let ptab='all',SOLD={},FVS=new Set();
 const pnew=(a,b)=>(b.ut||0)-(a.ut||0)||b.id-a.id;
 const fv=()=>{const m=D.favu||(D.favu={}),k=U?U.id:0;if(!m[k])m[k]=D.fav&&D.fav.length?D.fav.splice(0):[];return m[k]};
 const fl=()=>{if(ptab=='fav')return fv().map(pn).filter(p=>p&&D.p.includes(p)&&mt(p,q));
-if(ptab=='top'){const t0=Date.now()-30*864e5,m={};D.s.forEach(x=>{if(x.b==U.branch&&x.t>=t0)x.it.forEach(i=>m[i.pid]=(m[i.pid]||0)+i.q)});SOLD=m;return D.p.filter(p=>m[p.id]&&mt(p,q)).sort((a,b)=>m[b.id]-m[a.id]).slice(0,12)}
+if(ptab=='top'){const t0=Date.now()-30*864e5,m={};D.s.forEach(x=>{if(x.b==U.branch&&x.t>=t0)x.it.forEach(i=>m[i.pid]=(m[i.pid]||0)+i.q)});SOLD=m;return D.p.filter(p=>m[p.id]&&!isBag(p.id)&&mt(p,q)).sort((a,b)=>m[b.id]-m[a.id]).slice(0,12)}
 return D.p.filter(p=>mt(p,q)).sort(pnew)};
 const PT=[['all','ყველა პროდუქტი'],['top','ტოპ გაყიდვადი'],['fav','ფავორიტები']],tabsH=()=>PT.map(t=>`<button class="${t[0]==ptab?'on':''}" onclick="ptb('${t[0]}')">${t[0]=='fav'?'★ ':''}${t[1]}</button>`).join('');
 function ptb(t){ptab=t;$('#ptabs').innerHTML=tabsH();rs()}
@@ -1551,7 +1551,7 @@ return`${cuKs()}
 <div class="sktb"><span class="sg2"><button class="${cuTi===''?'on':''}" onclick="cuTi='';render()">ყველა დონე</button>${tn.map((t,i)=>`<button class="${cuTi===String(i)?'on':''}" onclick="cuTi='${i}';render()">${esc(t.n)} <small>${A.filter(x=>x.s.ti==i).length}</small></button>`).join('')}</span><span class="f" style="margin-left:auto;flex-wrap:nowrap"><input id="cus" type="search" placeholder="ძიება: სახელი / ტელეფონი / პირადი №" value="${esc(cuq)}" oninput="cuq=this.value;render();const i=$('#cus');i.focus();i.setSelectionRange(99,99)"><select onchange="cuSo=this.value;render()">${[['s','დალაგება: შენაძენით'],['v','ვიზიტებით'],['l','ბოლო შენაძენით'],['p','ქულებით'],['n','სახელით']].map(a=>`<option value="${a[0]}" ${a[0]==cuSo?'selected':''}>${a[1]}</option>`).join('')}</select></span></div>
 ${R.length?`<div style="overflow-x:auto"><table class="pt tx"><tr><th>მომხმარებელი</th><th>დონე</th><th>ცხოველი</th><th>ფილიალი</th><th>ვიზიტი</th><th>შენაძენი</th><th>საშ. ჩეკი</th><th>ბოლო ვიზიტი</th><th>ქულები</th><th></th></tr>${R.map(({c,s})=>`<tr class="tr1" onclick="cuV(${c.id})"><td><span class="f" style="flex-wrap:nowrap;gap:10px"><span class="av" style="background:${tcol(s.ti)}1f;color:${tcol(s.ti)}">${esc(ini(c))}</span><span><b>${esc(cname(c))}</b><br><small class="m">${esc(c.phone||'')}${c.pid?' · '+esc(c.pid):''}</small></span></span></td><td>${tbadge(s)}</td><td>${petH(c)}</td><td>${c.rb?esc(c.rb):'<span class="m">—</span>'}</td><td>${s.visits}</td><td><b>${fm(s.spendAll)}</b></td><td>${s.visits?fm(s.avg):'—'}</td><td>${ago(s.last)}</td><td>${s.pts}</td><td class="m">›</td></tr>`).join('')}</table></div>`:'<p class="m" style="text-align:center;padding:30px 0">მომხმარებელი ვერ მოიძებნა</p>'}</section>`}
 function cuV(id){const c=D.c.find(x=>x.id==id);if(!c)return;const s=cstat(c),L=lo(),prod={},cat={};
-s.ps.forEach(t=>t.it.forEach(x=>{prod[x.pid]=(prod[x.pid]||0)+x.q;const p=pn(x.pid);if(p)cat[p.cat||'სხვა']=(cat[p.cat||'სხვა']||0)+x.q*x.pr}));
+s.ps.forEach(t=>t.it.forEach(x=>{if(!isBag(x.pid))prod[x.pid]=(prod[x.pid]||0)+x.q;const p=pn(x.pid);if(p)cat[p.cat||'სხვა']=(cat[p.cat||'სხვა']||0)+x.q*x.pr}));
 const tp=Object.entries(prod).sort((a,b)=>b[1]-a[1]).slice(0,5),fc=Object.entries(cat).sort((a,b)=>b[1]-a[1])[0],tx=[...s.all].sort((a,b)=>b.t-a.t).slice(0,8),
 ev=[...s.all.filter(t=>t.pts||t.rp).map(t=>({t:t.t,n:(t.pts||0)-(t.rp||0),w:(t.ret?'დაბრუნება/გადაცვლა':'შენაძენი')+' #'+t.id})),...(D.padj||[]).filter(x=>x.c==id).map(x=>({t:x.t,n:x.n,w:'კორექტირება'+(x.note?' · '+x.note:'')}))].sort((a,b)=>b.t-a.t).slice(0,6),
 pr=s.next?Math.max(0,Math.min(100,(s.spend-s.tier.min)/(s.next.min-s.tier.min)*100)):100;
@@ -1774,7 +1774,7 @@ case 'pf':{const T=askT(L),F=askPf(L),Fp=askPf(Lp),fee=L.reduce((x,s)=>x+sfee(s)
 if(!L.length){o.t=`${tx} გაყიდვა არ დაფიქსირებულა, ამიტომ მოგებაც არ არის.`;break}
 o.t=`${W.l} ${br?askBr(br)+' ':''}მოგება იყო <b>${askM(F)}</b>, მარჟა ${T?(F/T*100).toFixed(0):0}%. ${W.b&&Fp>0?'ეს '+askDl(F,Fp,W.c):''}`;
 o.big=[['მოგება',askM(F)],['მარჟა',(T?F/T*100:0).toFixed(0)+'%'],['საკომისიო',askM(fee)]];o.go=['stats','სტატისტიკა'];break}
-case 'top':{const m={};L.forEach(s=>s.it.forEach(x=>{const o2=m[x.pid]=m[x.pid]||{q:0,r:0};o2.q+=x.q;o2.r+=x.q*x.pr}));const R=Object.entries(m).filter(e=>pn(+e[0])&&e[1].r>0).sort((a,b)=>b[1].r-a[1].r).slice(0,5);
+case 'top':{const m={};L.forEach(s=>s.it.forEach(x=>{const o2=m[x.pid]=m[x.pid]||{q:0,r:0};o2.q+=x.q;o2.r+=x.q*x.pr}));const R=Object.entries(m).filter(e=>pn(+e[0])&&!isBag(+e[0])&&e[1].r>0).sort((a,b)=>b[1].r-a[1].r).slice(0,5);
 if(!R.length){o.t=`${tx} გაყიდვა არ დაფიქსირებულა.`;break}
 const p0=pn(+R[0][0]);o.t=`${W.l} ${br?askBr(br)+' ':''}ყველაზე კარგად იყიდება <b>${nm(p0.name)}</b>: ${R[0][1].q} ცალი, ${askM(R[0][1].r)}.`;
 o.tbl=askTb(['პროდუქტი','ცალი','თანხა'],R.map(([id,v])=>[nm(pn(+id).name),v.q,askM(v.r)]));o.go=['prod','პროდუქტების ნახვა'];break}
@@ -1858,19 +1858,21 @@ ${S.on?`<section><h3>დღეს</h3><div class="glgr">${BR.map(b=>glBar(b,S,1)
 const sgS=()=>Object.assign({on:1,days:90,min:3,max:3},D.sgs||{});
 let sgSh=new Set(),sgHx=new Set();
 const sgP=id=>D.p.find(x=>x.id==id);
+/* კრაფტისა და ქაღალდის პარკი შეფუთვაა: არ ჩანს ტოპ გაყიდვადებსა და ჯვარედინ გაყიდვებში; ჯამებში, ანგარიშებსა და მარაგში რჩება */
+function isBag(id){const p=D.p.find(x=>x.id==id);return!!p&&/(კრაფტ|ქაღალდ)\S*\s*პარკ/.test(p.name||'')}
 function sgCalc(force){const S=sgS();let C=D.sgp;
-if(!force&&C&&C.days==S.days&&C.min==S.min&&D.s.length>=C.at&&D.s.length-C.at<50)return C;
+if(!force&&C&&C.v==2&&C.days==S.days&&C.min==S.min&&D.s.length>=C.at&&D.s.length-C.at<50)return C;
 const t0=Date.now()-S.days*864e5,n1={},p2={},c1={},c2={},sold={};let N=0;
-D.s.forEach(s=>{if(s.ret||s.t<t0)return;const its=s.it.filter(x=>x.q>0&&sgP(x.pid));const ids=[...new Set(its.map(x=>x.pid))];if(!ids.length)return;N++;
+D.s.forEach(s=>{if(s.ret||s.t<t0)return;const its=s.it.filter(x=>x.q>0&&sgP(x.pid)&&!isBag(x.pid));const ids=[...new Set(its.map(x=>x.pid))];if(!ids.length)return;N++;
 its.forEach(x=>{sold[x.pid]=(sold[x.pid]||0)+x.q});ids.forEach(a=>{n1[a]=(n1[a]||0)+1;ids.forEach(b=>{if(a!=b){const k=a+'|'+b;p2[k]=(p2[k]||0)+1}})});
 const cs=[...new Set(ids.map(i=>sgP(i).cat||'სხვა'))];cs.forEach(a=>{c1[a]=(c1[a]||0)+1;cs.forEach(b=>{if(a!=b){const k=a+'|'+b;c2[k]=(c2[k]||0)+1}})})});
 const mk=(two,one,isP,lim)=>{const o={};Object.entries(two).forEach(([k,tg])=>{const i=k.indexOf('|'),a=k.slice(0,i),b=k.slice(i+1),pr=tg/one[a],li=pr/(one[b]/N);if(tg>=S.min&&li>1.2)(o[a]=o[a]||[]).push({b:isP?+b:b,tg,pr,li})});Object.values(o).forEach(l=>l.sort((x,y)=>y.pr-x.pr||y.li-x.li));Object.keys(o).forEach(k=>o[k]=o[k].slice(0,lim));return o};
 const top={};Object.entries(sold).sort((a,b)=>b[1]-a[1]).forEach(([id])=>{const c=sgP(+id).cat||'სხვა';(top[c]=top[c]||[]).push(+id)});
-C=D.sgp={days:S.days,min:S.min,at:D.s.length,N,t:Date.now(),p:mk(p2,n1,1,5),c:mk(c2,c1,0,3),top};save();return C}
+C=D.sgp={v:2,days:S.days,min:S.min,at:D.s.length,N,t:Date.now(),p:mk(p2,n1,1,5),c:mk(c2,c1,0,3),top};save();return C}
 function sgRecs(){const S=sgS();if(!S.on||!cart.length)return[];const C=sgCalc(),inC=new Set(cart.map(x=>x.pid)),sc={},man=[],forb=new Set(D.sgb||[]),br=U.branch||'';
-let TQ;const ok=id=>{const p=sgP(id);return p&&!inC.has(id)&&!sgHx.has(id)&&(TQ||(TQ=tqm(br||undefined)))(p)>0};
+let TQ;const ok=id=>{const p=sgP(id);return p&&!isBag(id)&&!inC.has(id)&&!sgHx.has(id)&&(TQ||(TQ=tqm(br||undefined)))(p)>0};
 (D.sgm||[]).forEach(m=>{if(inC.has(m.a)&&ok(m.b)&&!man.includes(m.b))man.push(m.b)});
-cart.forEach(x=>{const a=x.pid,L=(C.p[a]||[]).filter(r=>!forb.has(a+'|'+r.b));
+cart.forEach(x=>{if(isBag(x.pid))return;const a=x.pid,L=(C.p[a]||[]).filter(r=>!forb.has(a+'|'+r.b));
 if(L.length)L.forEach(r=>{if(ok(r.b))sc[r.b]=(sc[r.b]||0)+r.pr*r.li});
 else{const pa=sgP(a),ca=pa?pa.cat||'სხვა':'';(C.c[ca]||[]).forEach(r=>{const cand=(C.top[r.b]||[]).find(ok);if(cand)sc[cand]=(sc[cand]||0)+r.pr*r.li*.5})}});
 return[...man,...Object.entries(sc).sort((a,b)=>b[1]-a[1]).map(e=>+e[0]).filter(i=>!man.includes(i))].slice(0,S.max)}
@@ -1939,7 +1941,7 @@ let pk=null;hm.forEach((r,w)=>r.forEach((v,h)=>{if(!pk||v>pk.v)pk={w,h,v}}));R.p
 R.br=null;if(!b&&BR.length>1){R.br=BR.map(x=>{const t=sum(S.filter(s=>s.b==x)),tp=sum(P.filter(s=>s.b==x));return{b:x,t,tp,g:tp>0?(t-tp)/tp*100:null}}).sort((x,y)=>y.t-x.t)}
 const pm2={},cm={},cmp={},sz={};S.forEach(s=>s.it.forEach(x=>{const p=pn(x.pid),o=pm2[x.pid]=pm2[x.pid]||{id:x.pid,q:0,r:0,f:0};o.q+=x.q;o.r+=x.q*x.pr;o.f+=ipf(s,x);const c=p&&p.cat||'სხვა';cm[c]=(cm[c]||0)+x.q*x.pr;const z=zsp(x.z).s;if(z)sz[z]=(sz[z]||0)+x.q}));
 P.forEach(s=>s.it.forEach(x=>{const p=pn(x.pid),c=p&&p.cat||'სხვა';cmp[c]=(cmp[c]||0)+x.q*x.pr}));
-const PL=Object.values(pm2).filter(o=>pn(o.id));R.prods=PL.sort((x,y)=>y.q-x.q||y.r-x.r);R.star=R.prods[0]&&R.prods[0].q>0?R.prods[0]:null;R.pfp=[...PL].sort((x,y)=>y.f-x.f)[0];if(R.pfp&&R.pfp.f<=0)R.pfp=null;
+const PL=Object.values(pm2).filter(o=>pn(o.id)&&!isBag(o.id));R.prods=PL.sort((x,y)=>y.q-x.q||y.r-x.r);R.star=R.prods[0]&&R.prods[0].q>0?R.prods[0]:null;R.pfp=[...PL].sort((x,y)=>y.f-x.f)[0];if(R.pfp&&R.pfp.f<=0)R.pfp=null;
 R.cats=Object.entries(cm).filter(e=>e[1]>0).sort((x,y)=>y[1]-x[1]);R.catT=R.cats.reduce((a,e)=>a+e[1],0)||1;R.catP=cmp;R.sz=Object.entries(sz).filter(e=>e[1]>0).sort((x,y)=>y[1]-x[1]);
 const cs={},before=new Set();D.s.forEach(s=>{if(s.c&&!s.ret&&s.t<a0&&(!b||ok(s)))before.add(s.c)});
 S.forEach(s=>{if(!s.c||s.ret)return;const o=cs[s.c]=cs[s.c]||{id:s.c,r:0,v:0};o.r+=s.tot;o.v++});
@@ -2069,12 +2071,12 @@ const sd={},sl={},ls={};S.forEach(s=>s.it.forEach(x=>{const k=x.pid+'|'+x.z;sd[k
 const t0=Math.min(now,...D.s.map(s=>s.t)),hist=Math.max(1,Math.ceil((now-t0)/864e5)),cov=per=='c'?cn:per==0?hist:per,slr=per=='c'?[cf||day(t0),cto||day(now)]:perR(per);
 const plb=`<small class="m plb">პერიოდი: <b>${slr[0]==slr[1]?fd(slr[0]):fd(slr[0])+' – '+fd(slr[1])}</b> · ${cov} დღე</small>`;Object.entries(D.st).forEach(([k,v])=>{const a=k.split('|'),kk=a[1]+'|'+a[2];sl[kk]=(sl[kk]||0)+v});
 const slow=Object.entries(sl).filter(e=>e[1]>0).map(([k,v])=>[k,sd[k]||0,v]).sort((a,b)=>a[1]-b[1]||b[2]-a[2]).slice(0,8).map(([k,s,v])=>{const a=k.split('|');return`<div class="sr"><span class="n">${esc(pn(a[0]).name)}${zl(a[1],pn(a[0]))?`<small>${zl(a[1],pn(a[0]))}</small>`:''}</span><span class="nm">${s}</span><span class="nm">${v}</span><span class="nm">${(d=>`<span class="tg ${d<0||d>=14?'r':d>=7?'o':'g'}">${d<0?'არასდროს':d?d+' დღის წინ':'დღეს'}</span>`)(ls[k]?Math.floor((now-ls[k])/864e5):-1)}</span></div>`}).join('');
-const pr={},nchk=S.filter(s=>!s.ret).length;S.forEach(s=>{if(s.ret)return;const L={};s.it.forEach(x=>{if(x.q>0&&pn(x.pid))L[x.pid]=(L[x.pid]||0)+x.q*x.pr});const id=Object.keys(L).map(Number).sort((a,b)=>a-b);for(let i=0;i<id.length;i++)for(let j=i+1;j<id.length;j++){const k=id[i]+'|'+id[j],o=pr[k]=pr[k]||{a:id[i],b:id[j],c:0,v:0};o.c++;o.v+=L[id[i]]+L[id[j]]}});
+const pr={},nchk=S.filter(s=>!s.ret).length;S.forEach(s=>{if(s.ret)return;const L={};s.it.forEach(x=>{if(x.q>0&&pn(x.pid)&&!isBag(x.pid))L[x.pid]=(L[x.pid]||0)+x.q*x.pr});const id=Object.keys(L).map(Number).sort((a,b)=>a-b);for(let i=0;i<id.length;i++)for(let j=i+1;j<id.length;j++){const k=id[i]+'|'+id[j],o=pr[k]=pr[k]||{a:id[i],b:id[j],c:0,v:0};o.c++;o.v+=L[id[i]]+L[id[j]]}});
 const xl=Object.values(pr).sort((a,b)=>b.c-a.c||b.v-a.v).slice(0,6),xm=Math.max(1,...xl.map(o=>o.c)),xP=id=>{const p=pn(id);return`<div class="xp">${thumb(p)}<span><b title="${esc(p.name)}">${esc(p.name)}</b><small>${esc(p.code||'')}</small></span></div>`},xh=xl.length?xl.map((o,i)=>`<div class="xr"><span class="xn">${i+1}</span>${xP(o.a)}<i class="xpl">+</i>${xP(o.b)}<div class="xm"><b>${o.c} ჩეკი</b><small>${nchk?Math.round(o.c/nchk*100):0}% ჩეკებიდან</small><small>ჯამი ${fm(o.v)}</small><i class="xb"><s style="width:${o.c/xm*100}%"></s></i></div></div>`).join(''):'<p class="m">ამ პერიოდში ერთ ჩეკში ორი სხვადასხვა პროდუქტი არ გაყიდულა</p>';
 const spf=S.reduce((a,s)=>a+s.it.reduce((b,x)=>b+ipf(s,x),0),0),bb={},vk=vOn(),vnr=S.reduce((a,s)=>a+s.it.reduce((b,x)=>b+(x.nt!=null?x.nt:x.q*x.pr),0),0);
 S.forEach(s=>s.it.forEach(x=>{const o=bb[s.b]=bb[s.b]||{r:0,pf:0};o.r+=x.q*x.pr;o.pf+=ipf(s,x)}));
 const bl=Object.entries(bb).sort((a,b)=>b[1].r-a[1].r),bm=Math.max(...bl.map(e=>e[1].r),1),brh=bl.length?`<div class="bar br" style="margin:0 0 2px"><span></span><span></span><small style="text-align:right">ბრუნვა</small><small style="text-align:right">მოგება</small></div>`+bl.map(([b,o])=>`<div class="bar br"><span>${esc(b)}</span><i style="width:${o.r/bm*100}%"></i><b>${fm(o.r)}</b><b class="gn">${fm(o.pf)}</b></div>`).join(''):'<p class="m">—</p>';
-const tpm={};S.forEach(s=>s.it.forEach(x=>{if(!pn(x.pid))return;const o=tpm[x.pid]=tpm[x.pid]||{q:0,r:0,pf:0};o.q+=x.q;o.r+=x.q*x.pr;o.pf+=ipf(s,x)}));const tM=stM.tp;
+const tpm={};S.forEach(s=>s.it.forEach(x=>{if(!pn(x.pid)||isBag(x.pid))return;const o=tpm[x.pid]=tpm[x.pid]||{q:0,r:0,pf:0};o.q+=x.q;o.r+=x.q*x.pr;o.pf+=ipf(s,x)}));const tM=stM.tp;
 const tpl=Object.entries(tpm).sort((a,b)=>b[1][tM]-a[1][tM]).slice(0,10),tpx=Math.max(...tpl.map(e=>e[1][tM]),1),tpt=Object.values(tpm).reduce((a,o)=>a+Math.max(0,o[tM]),0),tph=tpl.length?tpl.map(([id,o],i)=>{const p=pn(+id);return`<div class="tr2"><span class="xn">${i+1}</span>${thumb(p)}<div class="tpi"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${esc(p.code||'')} · ${o.q} ცალი</small></div><div class="tpv"><b class="${tM=='pf'?'gn':''}">${fm(o[tM])}</b><small>${tpt>0?Math.round(Math.max(0,o[tM])/tpt*100):0}%</small></div><i class="xb"><s style="width:${Math.max(0,o[tM])/tpx*100}%"></s></i></div>`}).join(''):'<p class="m">—</p>';
 const lw={};Object.entries(D.st).filter(e=>e[1]<=2&&pn(e[0].split('|')[1])).forEach(([k,v])=>{const a=k.split('|');(lw[a[0]]=lw[a[0]]||[]).push({n:pn(a[1]).name,p:pn(a[1]),z:a[2],v})});
 const lwc=BR.filter(b=>lw[b]).map(b=>{const L=lw[b].sort((x,y)=>x.v-y.v||x.n.localeCompare(y.n)),sh=L.slice(0,8);return`<div class="lsc"><div class="lw-h"><b>${esc(b)}</b><span class="tg ${L.some(x=>x.v==0)?'r':'o'}">${L.length} პოზიცია</span></div>${sh.map(x=>`<div class="lw-r">${thumb(x.p)}<span class="lw-n"><b title="${esc(x.n)}">${esc(x.n)}</b><small>${esc(x.p.code||'')}</small></span>${zl(x.z,x.p)?`<span class="cg">${esc(zl(x.z,x.p))}</span>`:''}<span class="lw-q ${x.v==0?'z0':'z1'}">${x.v==0?'ამოიწურა':x.v+' ცალი'}</span></div>`).join('')}${L.length>sh.length?`<small class="lw-m">+ კიდევ ${L.length-sh.length}</small>`:''}</div>`}).join('');
@@ -2130,7 +2132,7 @@ function pcD(p){const id=p.id,now=Date.now(),t30=now-30*864e5,O={zq:{},gq:0,rq:0
 D.s.forEach(s=>{const its=s.it.filter(x=>x.pid==id);if(!its.length)return;let sq=0,sa=0;
 its.forEach(x=>{const a=lv(x),f=ipf(s,x),b=O.br[s.b]=O.br[s.b]||{q:0,r:0,pf:0},zz=zsp(x.z),sk=zz.s||'—',m=ymd(new Date(s.t)).slice(0,7);O.rev+=a;O.pf+=f;b.q+=x.q;b.r+=a;b.pf+=f;sq+=x.q;sa+=a;O.sz[sk]=(O.sz[sk]||0)+x.q;if(zz.k)O.co[zz.k]=(O.co[zz.k]||0)+x.q;O.mo[m]=(O.mo[m]||0)+x.q;
 if(x.q>0){O.gq+=x.q;O.last=Math.max(O.last,s.t);O.first=O.first?Math.min(O.first,s.t):s.t;if(s.t>=t30){O.q30+=x.q;O.zq[x.z]=(O.zq[x.z]||0)+x.q}O.wd[(new Date(s.t).getDay()+6)%7]+=x.q}else{O.rq-=x.q;if(s.def)O.dq-=x.q}});
-O.rec.push({s,q:sq,a:sa});if(s.ex)O.exN=(O.exN||0)+1;if(s.def)O.dfN=(O.dfN||0)+1;if(!s.ret||s.ex){const seen=new Set();s.it.forEach(x=>{if(x.pid!=id&&x.q>0&&!seen.has(x.pid)){seen.add(x.pid);O.x[x.pid]=(O.x[x.pid]||0)+1}})}});
+O.rec.push({s,q:sq,a:sa});if(s.ex)O.exN=(O.exN||0)+1;if(s.def)O.dfN=(O.dfN||0)+1;if(!s.ret||s.ex){const seen=new Set();s.it.forEach(x=>{if(x.pid!=id&&x.q>0&&!isBag(x.pid)&&!seen.has(x.pid)){seen.add(x.pid);O.x[x.pid]=(O.x[x.pid]||0)+1}})}});
 O.stk={};O.tot={};Object.keys(D.st).forEach(k=>{const a=k.split('|');if(+a[1]!=id)return;const z=a.slice(2).join('|'),v=D.st[k];(O.stk[z]=O.stk[z]||{})[a[0]]=v;O.tot[a[0]]=(O.tot[a[0]]||0)+v});
 O.qt=Object.values(O.tot).reduce((a,v)=>a+v,0);O.zc={};O.zmin=null;new Set([...Object.keys(O.stk),...Object.keys(O.zq)]).forEach(z=>{const t=Object.values(O.stk[z]||{}).reduce((a,v)=>a+v,0),r=(O.zq[z]||0)/30;if(r>0){const d=Math.max(0,Math.floor(Math.max(0,t)/r));O.zc[z]=d;if(!O.zmin||d<O.zmin.d)O.zmin={z,d}}})
 O.tr=[];(D.tr||[]).forEach(d=>d.L.forEach(l=>{if(l.pid==id&&d.st!='draft')O.tr.push({d,l})}));O.transit=O.tr.filter(x=>x.d.st=='sent').reduce((a,x)=>a+x.l.q,0);
