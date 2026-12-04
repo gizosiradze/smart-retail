@@ -1309,7 +1309,7 @@ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const
 const SRM='<svg class="srm" viewBox="0 0 43 33" aria-hidden="true"><path d="M0 6a6 6 0 0 1 6-6h2.5a1.5 1.5 0 0 1 1.5 1.5v27a4.5 4.5 0 0 1-4.5 4.5h-4a1.5 1.5 0 0 1-1.5-1.5zM11.5 6a6 6 0 0 1 6-6h2.5a1.5 1.5 0 0 1 1.5 1.5v27a4.5 4.5 0 0 1-4.5 4.5h-4a1.5 1.5 0 0 1-1.5-1.5zM23 6a6 6 0 0 1 6-6h12.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-4q-4.5 0-4.5 4.5v15a4.5 4.5 0 0 1-4.5 4.5h-4a1.5 1.5 0 0 1-1.5-1.5z"/></svg>',SRL='<span class="srl"><svg class="srm" viewBox="0 0 43 33" aria-hidden="true"><path d="M0 6a6 6 0 0 1 6-6h2.5a1.5 1.5 0 0 1 1.5 1.5v27a4.5 4.5 0 0 1-4.5 4.5h-4a1.5 1.5 0 0 1-1.5-1.5zM11.5 6a6 6 0 0 1 6-6h2.5a1.5 1.5 0 0 1 1.5 1.5v27a4.5 4.5 0 0 1-4.5 4.5h-4a1.5 1.5 0 0 1-1.5-1.5zM23 6a6 6 0 0 1 6-6h12.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-4q-4.5 0-4.5 4.5v15a4.5 4.5 0 0 1-4.5 4.5h-4a1.5 1.5 0 0 1-1.5-1.5z"/></svg>smart retail</span>';
 const SZ=['XXS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','9XL','10XL'],NS='ზომის გარეშე',BR=['თბილისი','ბათუმი'];
 // receipt number as shown to people: branch letters + id (display only, the stored id stays a number)
-const BRC={'თბილისი':'TB','ბათუმი':'BT'},rno=x=>{const s=typeof x=='object'?x:D.s.find(y=>y.id==x),id=typeof x=='object'?x.id:x;return(s&&BRC[s.b]||'')+id};
+const BRC={'თბილისი':'TB','პეკინი':'TB','ბათუმი':'BT'},rno=x=>{const s=typeof x=='object'?x:D.s.find(y=>y.id==x),id=typeof x=='object'?x.id:x;return(s&&BRC[s.b]||'')+id};
 const USERS={admin:['','dash'],kasa1:['თბილისი','pos'],kasa2:['ბათუმი','pos']};
 let D,U,cart=[],view,q='',cust=0,pm='ნაღდი',ib=BR[0];
 const $=s=>document.querySelector(s),V={};
