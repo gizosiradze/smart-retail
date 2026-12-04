@@ -317,6 +317,7 @@
     snap = {}; snapSt = {}; snapKv = {}; loaded = new Set(); inflight = null; pendN = pendS = 0;
     cacheDrop(); chip();
     annReset();
+    try { ntfL = []; ntfSend('ntf-clear') } catch (_) { }   // the next person on this device must not see the list
     render();
   }
 

@@ -1,6 +1,6 @@
 // Smart Retail service worker: app shell (so the till opens without internet) and product photos.
 // Data requests (Supabase API) are never cached: the app keeps its own offline copy in IndexedDB (js/sr.js).
-const CACHE = 'sr-app-v84', IMG = 'sr-img-v1', IMG_MAX = 400, NET_WAIT_MS = 5000;
+const CACHE = 'sr-app-v85', NTF = 'sr-ntf', IMG = 'sr-img-v1', IMG_MAX = 400, NET_WAIT_MS = 5000;
 const SHELL = ['./', '../config.js', '../js/sr.js', '../js/sr-errors.js', '../js/sr-notify.js', 'manifest.webmanifest', '../icons/icon-192-v2.png', '../icons/icon-512-v2.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== IMG).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== IMG && k !== NTF).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -55,10 +55,34 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {} } catch (_) { d = { body: e.data && e.data.text() } }
-  e.waitUntil(self.registration.showNotification(d.title || 'Smart Retail', {
-    body: d.body || '', tag: d.tag, icon: '../icons/icon-192-v2.png', badge: '../icons/icon-192-v2.png',
-    data: { url: d.url || './' }
-  }));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || 'Smart Retail', {
+      body: d.body || '', tag: d.tag, icon: '../icons/icon-192-v2.png', badge: '../icons/icon-192-v2.png',
+      data: { url: d.url || './' }
+    }),
+    ntfEdit(l => [{ title: d.title || 'Smart Retail', body: d.body || '', tag: d.tag || '', at: Date.now(), seen: 0 }, ...l]).catch(() => {})
+  ]));
+});
+
+// The notifications this device received (the bell in the app's header) and the count on the app's icon.
+// Only this worker writes the list, one change at a time; the page reads it and asks for changes.
+let ntfQ = Promise.resolve();
+function ntfEdit(change) {
+  const run = ntfQ.then(async () => {
+    const c = await caches.open(NTF), hit = await c.match('./ntf.json');
+    const list = change(hit ? await hit.json() : []).slice(0, 50);
+    await c.put('./ntf.json', new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json' } }));
+    const n = list.filter(x => !x.seen).length;
+    if (self.navigator.setAppBadge) await (n ? self.navigator.setAppBadge(n) : self.navigator.clearAppBadge()).catch(() => {});
+    (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(w => w.postMessage({ sr: 'ntf' }));
+  });
+  ntfQ = run.catch(() => {});
+  return run;
+}
+self.addEventListener('message', e => {
+  const m = e.data && e.data.sr;
+  if (m === 'ntf-seen') e.waitUntil(ntfEdit(l => l.map(x => ({ ...x, seen: 1 }))));
+  if (m === 'ntf-clear') e.waitUntil(ntfEdit(() => []));
 });
 
 self.addEventListener('notificationclick', e => {
