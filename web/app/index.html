@@ -884,6 +884,8 @@ header .lgo{display:none}@media(max-width:640px){header:has(.hbr)>button.lgx{dis
 .txm svg{display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2.5px;opacity:.8}
 .txn{white-space:normal;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:760px){.pt.tx.txcm td.cn .tg{display:table;margin:0 0 3px}}
+/* exchange / return label stays smaller than the receipt number */
+@media(max-width:760px){.pt.tx.txcm td.cn .tg:is(.rxin,.rxout),.pt.tx.tdtb td .tg:is(.rxin,.rxout){font-size:9px;font-weight:600;padding:0 5px;line-height:15px}}
 @media(max-width:760px){.psp{display:block;line-height:1.6}.psl{display:flex;align-items:center;gap:3px;font-size:10.5px;white-space:nowrap}.psl i{flex:none;width:5px;height:5px;border-radius:50%}.psl>span{overflow:hidden;text-overflow:ellipsis;min-width:0}.pt.tx.tdtb .psl{flex-wrap:wrap}.psl b{margin-left:auto;padding-left:3px;font-variant-numeric:tabular-nums}.pt.tx.tdtb .psl b{font-size:10.5px}}
 @media print{.txd{display:none}}
 @media(max-width:760px){
