@@ -64,7 +64,7 @@ async function settle(ctx) { for (let i = 0; i < 100; i++) { await sleep(30); if
   ok(q(`select delta from app.stock_movements where skey='${sk}' order by id desc limit 1`) === '-2', 'stock movement recorded as a delta');
 
   // register a customer
-  run(ctx, "D.c.push({id:D.n++,name:'ტესტ',last:'კლიენტი',pid:'',phone:'500000001',rb:U.branch,created:Date.now()});save()");
+  run(ctx, "D.c.push({id:D.n++,name:'ტესტ',last:'მომხმარებელი',pid:'',phone:'500000001',rb:U.branch,created:Date.now()});save()");
   ok(await settle(ctx), 'customer saved');
   ok(q("select count(*) from app.customers where phone='500000001'") === '1', 'customer is in the database');
 
