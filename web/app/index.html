@@ -2454,7 +2454,9 @@ function pgGo(p){pgN=p;render();const t=document.querySelector('.pt.pp');if(t)t.
 /* ---------- პროდუქტის სრული ბარათი (👁) ---------- */
 let pcT='o',pcN=25;
 function pcShow(p){modal(pcH(p));const b=document.querySelector('.pctb button.on');if(b){const r=b.parentNode,a=b.getBoundingClientRect(),c=r.getBoundingClientRect();r.scrollLeft+=a.left-c.left-(c.width-a.width)/2}}
-function pcOpen(id,t){if(!pn(id))return;pcT=t||'o';pcN=25;pcLb=null;pcLq={};pcShow(pn(id))}
+function pcOpen(id,t){if(!pn(id))return;pcT=t||'o';pcN=25;pcLb=null;pcLq={};pcShow(pn(id));
+/* the change journal and purchases may not be on this device yet: fetch them, then redraw the open card */
+if(window.SR&&SR.on){const n=()=>((D.lg||[]).length)+'|'+((D.pu||[]).length),was=n();SR.fresh(['lg','pu']).then(()=>{const c=document.querySelector('#md .pcm');if(c&&c.dataset.id==id&&(pcT=='o'||pcT=='h')&&n()!=was)pcShow(pn(id))})}}
 function pcTab(id,t){pcT=t;pcN=25;pcShow(pn(id))}
 /* იარლიყების ბეჭდვა პროდუქტის ფანჯრიდან: საწყისი რაოდენობა = არჩეული ფილიალების მარაგი; pcLb — არჩეული ფილიალი (ერთი; საწყისად არცერთი), pcLq — ხელით შეცვლილი რაოდენობები ზომის მიხედვით */
 let pcLb=null,pcLq={};
@@ -2522,7 +2524,7 @@ else if(pcT=='l')B=pcLbH(p);
 else if(pcT=='p')B=pcPrH(p,O);
 else{const E=O.ev,sl=E.slice(0,pcN),ic={n:'★',p:'₾',s:'▤',b:'＋',t:'⇄'};
 B=`<div class="pcc"><h4>ცვლილებების ისტორია <small class="m">(${E.length})</small></h4>${sl.length?`<div class="pctl">${sl.map(e=>`<div class="pce2 c${e.c}"><span class="pci">${ic[e.c]}</span><div><div>${e.h}</div><small class="m">${trDt(e.t)}${e.w?' · '+esc(e.w):''}${e.s?' · '+e.s:''}</small></div></div>`).join('')}</div>${E.length>pcN?`<button class="pcmr" onclick="pcMore(${id})">მეტის ჩვენება (${E.length-pcN})</button>`:''}`:'<p class="m">ისტორია ჯერ არ არის</p>'}</div>`}
-return`<div class="pcm"><div class="pch">${p.img?`<img src="${p.img}" alt="">`:`<span class="pim pe">▢</span>`}<div class="pcn"><b>${esc(p.name)}</b><small class="m">${esc(p.code)} · ${esc(p.cat||'სხვა')}${p.sup?' · '+esc(p.sup):''}</small></div><div class="pcp">${p.was?`<s class="m">${fm(p.was)}</s> `:''}<b>${hasZP(p)?prr(p):fm(p.price)}</b></div></div><div class="pctb">${T.map(t=>`<button class="${t[0]==pcT?'on':''}" onclick="pcTab(${id},'${t[0]}')">${t[1]}</button>`).join('')}</div><div class="pcbody">${B}</div><div class="pcft">${can('padd')?`<button type="button" onclick="pcCopy(${id})" title="ახალი პროდუქტი ამ პროდუქტის მონაცემებით">⧉ კოპირება</button>`:''}<button type="button" onclick="modal()">დახურვა</button></div></div>`}
+return`<div class="pcm" data-id="${id}"><div class="pch">${p.img?`<img src="${p.img}" alt="">`:`<span class="pim pe">▢</span>`}<div class="pcn"><b>${esc(p.name)}</b><small class="m">${esc(p.code)} · ${esc(p.cat||'სხვა')}${p.sup?' · '+esc(p.sup):''}</small></div><div class="pcp">${p.was?`<s class="m">${fm(p.was)}</s> `:''}<b>${hasZP(p)?prr(p):fm(p.price)}</b></div></div><div class="pctb">${T.map(t=>`<button class="${t[0]==pcT?'on':''}" onclick="pcTab(${id},'${t[0]}')">${t[1]}</button>`).join('')}</div><div class="pcbody">${B}</div><div class="pcft">${can('padd')?`<button type="button" onclick="pcCopy(${id})" title="ახალი პროდუქტი ამ პროდუქტის მონაცემებით">⧉ კოპირება</button>`:''}<button type="button" onclick="modal()">დახურვა</button></div></div>`}
 /* copy a product into the new-product form: sizes, colors, purchase and sale prices (by size too), supplier, category, unit */
 function pcCopy(id){if(!need('padd'))return;const p=pn(id),S=bSizes(p),O=pcD(p),zc={},zp={},src=(p.was&&p.zpw)||p.zp||{};
 let t=!p.sz?'none':p.st&&p.st!='none'?p.st:'alpha';const zs=p.sz?PZS(p).slice():[];if(t!='none'&&t!='man'&&!zs.every(s=>(sty(t).l||[]).includes(s)))t='man';

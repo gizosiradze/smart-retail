@@ -354,6 +354,8 @@
       }
       todo = more;
     }
+    // what came from other devices is not this user's change: the journal (who changed a price) starts from it
+    if (colls.some(c => c === 'p' || c === 'st' || c === 'us' || c === 'kv') && window.jrSnap && D.p) window.jrSnap();
     persistSoon(2500);
   }
 
@@ -377,6 +379,18 @@
     if (!on || !user() || !token || loadErr) return;
     if (ensuring) { ensuring.then(prefetch); return }
     load([...new Set(Object.values(BY_VIEW).flat())].filter(c => readable(c) && !loaded.has(c)));
+  }
+  // bring these up to date for a window opened over any screen (the product card's history)
+  function fresh(want) {
+    if (!on || !user() || !token) return Promise.resolve();
+    if (ensuring) return ensuring.then(() => fresh(want));
+    // a load takes the collection as saved: wait until this device's own journal rows have been sent
+    if (pushing || pending) return Promise.resolve();
+    const list = want.filter(readable), missing = list.filter(c => !loaded.has(c));
+    if (missing.length) return load(missing).then(() => missing.every(c => loaded.has(c)) ? fresh(want) : null);
+    const stale = list.filter(c => Date.now() - (fetchedAt[c] || 0) > REFRESH_MS);
+    if (!stale.length) return Promise.resolve();
+    return pull(stale).catch(e => { if (e && e.session) onError(e) });
   }
   function retryLoad() { loadErr = ''; render() }
   // background refresh of what the current screen shows (changes made on other devices)
@@ -888,5 +902,5 @@
   const customerExport = lid => call('sr_customer_export', { p_lid: lid }, 40000);
   async function customerErase(lid) { await call('sr_customer_erase', { p_lid: lid }, 40000); await pull(['c']) }
 
-  window.SR = { on, customerExport, customerErase, login, boot, logout, save, ready, ensure, touch, loadingHtml, mainLoadingHtml, retryLoad, loadError: () => loadErr, msg, changePassword, pushState, pushEnable, pushDisable, pushPrefs, pushSetPrefs, pushTest, announcements: annCheck, showAnnouncements: annShow, dirty, safe: () => idbOk, queued: () => pendN > 0 || !!inflight, pendingChanges: () => diff(), get me() { return me }, get readOnly() { return ro } };
+  window.SR = { on, customerExport, customerErase, login, boot, logout, save, ready, ensure, fresh, touch, loadingHtml, mainLoadingHtml, retryLoad, loadError: () => loadErr, msg, changePassword, pushState, pushEnable, pushDisable, pushPrefs, pushSetPrefs, pushTest, announcements: annCheck, showAnnouncements: annShow, dirty, safe: () => idbOk, queued: () => pendN > 0 || !!inflight, pendingChanges: () => diff(), get me() { return me }, get readOnly() { return ro } };
 })();
