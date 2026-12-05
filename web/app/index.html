@@ -884,7 +884,7 @@ header .lgo{display:none}@media(max-width:640px){header:has(.hbr)>button.lgx{dis
 .txm svg{display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2.5px;opacity:.8}
 .txn{white-space:normal;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:760px){.pt.tx.txcm td.cn .tg{display:table;margin:0 0 3px}}
-@media(max-width:760px){.psp{display:block;border-left:2px solid var(--a);padding-left:4px;line-height:1.45}.psh{display:block;font-size:9.5px;font-weight:700;color:var(--a);white-space:nowrap}.psl{display:flex;align-items:center;gap:3px;font-size:10.5px;white-space:nowrap}.psl i{flex:none;width:5px;height:5px;border-radius:50%}.psl>span{overflow:hidden;text-overflow:ellipsis;min-width:0}.pt.tx.tdtb .psl{flex-wrap:wrap}.psl b{margin-left:auto;padding-left:3px;font-variant-numeric:tabular-nums}.pt.tx.tdtb .psl b{font-size:10.5px}}
+@media(max-width:760px){.psp{display:block;line-height:1.6}.psl{display:flex;align-items:center;gap:3px;font-size:10.5px;white-space:nowrap}.psl i{flex:none;width:5px;height:5px;border-radius:50%}.psl>span{overflow:hidden;text-overflow:ellipsis;min-width:0}.pt.tx.tdtb .psl{flex-wrap:wrap}.psl b{margin-left:auto;padding-left:3px;font-variant-numeric:tabular-nums}.pt.tx.tdtb .psl b{font-size:10.5px}}
 @media print{.txd{display:none}}
 @media(max-width:760px){
 /* 1 · თვის შეჯამება ერთ სტრიქონზე */
@@ -2875,8 +2875,8 @@ const cu=s=>s.c?D.c.find(c=>c.id==s.c):null;
 const nq=s=>s.it.reduce((a,x)=>a+x.q,0);
 const tm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const PMC={'ნაღდი':'#1f8f66','ბარათი':'#d99a1a','ჩარიცხვა':'#3b7dd8','Keepz':'#8c1c3a','Wolt':'#17a2b8','Glovo':'#9bb02d','Web':'#7d7176','ქულებით':'#8a5bd6'};
-/* phone list: a split payment reads as one boxed group, each method with its share */
-const payC=(s,am)=>{const L=payOf(s);return L.length<2?L.map(p=>`<span class="tg ${pmTag(p.m)}">${p.m}</span>`).join(''):`<span class="psp"><span class="psh">⇆ გაყოფა</span>${L.map(p=>`<span class="psl"><i style="background:${PMC[p.m]||'#7d7176'}"></i><span>${p.m}</span>${am?`<b>${fm(p.a).replace(/\s*₾/,'')}</b>`:''}</span>`).join('')}</span>`};
+/* phone list: a split payment lists each method with a small colour dot */
+const payC=(s,am)=>{const L=payOf(s);return L.length<2?L.map(p=>`<span class="tg ${pmTag(p.m)}">${p.m}</span>`).join(''):`<span class="psp">${L.map(p=>`<span class="psl"><i style="background:${PMC[p.m]||'#7d7176'}"></i><span>${p.m}</span>${am?`<b>${fm(p.a).replace(/\s*₾/,'')}</b>`:''}</span>`).join('')}</span>`};
 V.tx=()=>{const A=U.role=='pos',txc=matchMedia('(max-width:760px)').matches&&!txE,R=txList(),T=R.reduce((a,s)=>a+s.tot,0),Q=R.reduce((a,s)=>a+nq(s),0),ca=R.reduce((a,s)=>a+payOf(s).filter(p=>p.m=='ნაღდი').reduce((b,p)=>b+p.a,0),0),cp=T?Math.round(ca/T*100):0,pp=T?Math.round(R.reduce((a,s)=>a+payOf(s).filter(p=>p.m=='ქულებით').reduce((b,p)=>b+p.a,0),0)/T*100):0,vis=R.slice(0,txn);let last='';
 const rows=vis.map(s=>{const k=ymd(new Date(s.t));let h='';if(k!=last){last=k;const g=R.filter(x=>ymd(new Date(x.t))==k);h=`<tr class="dh"><td colspan="${txc?(A?4:5):A?6:8}"><b>${fd(k)}</b><span class="m"> · ${g.length} ტრანზაქცია · ${fm(g.reduce((a,x)=>a+x.tot,0))}</span></td></tr>`}
 if(txc)return h+`<tr class="tr1 txr1${txo==s.id?' op':''}" data-id="${s.id}" onclick="txd(${s.id})"><td class="cn">${rkTag(s)}<b>#${rno(s)}</b>${UNS.has(s.id)?'<button class="svr" title="ჩეკი ვერ შეინახა · ხელახლა" onclick="event.stopPropagation();psvRetry()">⚠</button>':'<span class="svk" title="შენახულია">✓</span>'}</td><td>${tm(s.t)}</td>${A?'':`<td class="cb">${esc(s.b)}</td>`}<td class="cp">${payC(s)}</td><td class="ca"><b style="${s.tot<0?'color:#c23b3b':''}">${fm(s.tot)}</b></td></tr>${txo==s.id?txRow(s,A,0,A?4:5):''}`;
