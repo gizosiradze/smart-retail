@@ -1122,7 +1122,10 @@ main .tdsc{background:#fff;border:1px solid var(--b);border-radius:16px;padding:
 .pvo .pt.pp tr.ft td{padding-left:5px;padding-right:5px}
 /* products table, desktop: the name column leads — wide, max two lines; code, colour tag and actions share the line below */
 @media(min-width:761px){
-main:has(section.pvo .pt.pp){max-width:1480px}
+main:has(section.pvo .pt.pp){max-width:1180px}
+/* products table fits the main menu's width: the name keeps its room (up to 2 lines), the other columns tighten */
+main:has(section.pvo .pt.pp) .ks small{white-space:normal;line-height:1.2;font-size:11px}main:has(section.pvo .pt.pp) .ks b{font-size:17px}main:has(section.pvo .pt.pp) .ks>div{padding:0 10px;height:44px}
+section.pvo:has(.pt.pp){padding-left:10px;padding-right:10px}
 .pvo .pt.pp td.nm{width:100%;min-width:300px;max-width:440px;padding:8px 18px 8px 5px}
 .pvo .pt.pp td.nm>.f>span:last-child{flex:1;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-width:0}
 .pvo .pt.pp td.nm b{flex-basis:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:1.35;overflow-wrap:break-word}
@@ -1131,7 +1134,15 @@ main:has(section.pvo .pt.pp){max-width:1480px}
 .pvo .pt.pp td.nm .lk{position:static;transform:none;height:20px;padding:0 3px;line-height:1;display:inline-flex;align-items:center;margin:0}
 .pvo .pt.pp td.nm .tg+.lk,.pvo .pt.pp td.nm small+.lk{margin-left:auto}
 @media(hover:hover){.pvo .pt.pp td.nm{padding-right:64px}.pvo .pt.pp td.nm .lk{position:absolute;top:50%;transform:translateY(-50%);right:36px;margin:0}.pvo .pt.pp td.nm .lk.pce{right:10px}}
-.pvo .pt.pp td.ct,.pvo .pt.pp td.sp{font-size:12.5px}
+.pvo .pt.pp td.ct,.pvo .pt.pp td.sp{font-size:12px}
+.pvo .pt.pp th,.pvo .pt.pp td{padding-left:3px;padding-right:3px}
+.pvo .pt.pp th:nth-child(1),.pvo .pt.pp td:nth-child(1){width:44px;padding-left:4px}
+.pvo .pt.pp .pfr .pfi,.pvo .pt.pp .pfr th:nth-child(n) .pfi{width:100%;min-width:40px;box-sizing:border-box;padding:0 4px}
+.pvo .pt.pp td.nm{min-width:290px;padding:8px 8px 8px 3px}
+.pvo .pt.pp td.ct{max-width:88px}.pvo .pt.pp td.ct .cg{max-width:82px;padding:1px 5px}
+.pvo .pt.pp td.sp{min-width:112px;max-width:130px;overflow-wrap:break-word;line-height:1.25;font-size:11.5px}
+.pvo .pt.pp td:nth-child(n+5){font-size:12px;letter-spacing:-.01em}.pvo .pt.pp td .tg{padding:1px 4px;font-size:10.5px}
+@media(hover:hover){.pvo .pt.pp td.nm{padding-right:8px}.pvo .pt.pp td.nm .lk{right:30px;opacity:0;background:#fff;border-radius:6px;height:24px;padding:0 4px}.pvo .pt.pp td.nm .lk.pce{right:2px}.pvo .pt.pp tr:hover td.nm .lk,.pvo .pt.pp td.nm .lk:focus-visible{opacity:1}}
 .pvo .pt.pp td:nth-child(n+5){font-size:13px;font-variant-numeric:tabular-nums}
 }
 /* cart redesign: light card, quiet header, clean lines, bold total, one strong pay button */
