@@ -1131,7 +1131,7 @@ main .tdsc{background:#fff;border:1px solid var(--b);border-radius:16px;padding:
 @media(min-width:761px){
 main:has(section.pvo .pt.pp){max-width:1180px}
 /* products table fits the main menu's width: the name keeps its room (up to 2 lines), the other columns tighten */
-main:has(section.pvo .pt.pp) .ks small{white-space:normal;line-height:1.2;font-size:11px}main:has(section.pvo .pt.pp) .ks b{font-size:17px}main:has(section.pvo .pt.pp) .ks>div{padding:0 10px;height:44px}
+main:has(section.pvo .pt.pp) .ks{grid-template-columns:repeat(5,auto)}main:has(section.pvo .pt.pp) .ks small{white-space:nowrap;line-height:1.2;font-size:11px}main:has(section.pvo .pt.pp) .ks b{font-size:17px}main:has(section.pvo .pt.pp) .ks>div{padding:0 10px;height:44px}
 section.pvo:has(.pt.pp){padding-left:10px;padding-right:10px}
 .pvo .pt.pp td.nm{width:100%;min-width:300px;max-width:560px;padding:8px 18px 8px 5px}
 .pvo .pt.pp td.nm>.f>span:last-child{flex:1;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-width:0}
