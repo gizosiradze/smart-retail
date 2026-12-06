@@ -20,7 +20,8 @@
   const CFG = window.SR_CONFIG || {};
   const on = !!(CFG.url && CFG.anonKey) && !window.EMB;
   const COLLS = ['us', 'p', 'dp', 'c', 'sup', 'pu', 's', 'sh', 'cm', 'tr', 'ih', 'ex', 'lg', 'hold', 'padj', 'gln', 'sgl'];
-  const NOT_KV = new Set([...COLLS, 'st', 'n', 'csl', 'csd', 'ak', 'kv']);
+  // 'bd' = the purchase being typed: per user on this device (index.html keeps it), never shared with other users
+  const NOT_KV = new Set([...COLLS, 'st', 'n', 'csl', 'csd', 'ak', 'kv', 'bd']);
   // who may read and write what: mirrors app.colls / app.kv_write on the server (the server enforces it)
   const READ = { us: 'acw', p: 'acw', dp: 'aw', c: 'acw', sup: 'aw', pu: 'aw', s: 'acw', sh: 'ac', cm: 'ac', tr: 'acw',
     ih: 'aw', ex: 'a', lg: 'a', hold: 'ac', padj: 'acw', gln: 'a', sgl: 'a' };
@@ -336,7 +337,7 @@
           D.st = D.st || {};
           for (const [k, q] of Object.entries(r.rows || {})) { D.st[k] = +q; snapSt[k] = +q; }
         } else if (c === 'kv') {
-          for (const [k, v] of Object.entries(r.rows || {})) { D[k] = v; snapKv[k] = JSON.stringify(v); }
+          for (const [k, v] of Object.entries(r.rows || {})) { if (NOT_KV.has(k)) continue; D[k] = v; snapKv[k] = JSON.stringify(v); }
         } else {
           const arr = D[c] = D[c] || [], idx = new Map(arr.map((x, i) => [x._k, i]));
           snap[c] = snap[c] || new Map();
