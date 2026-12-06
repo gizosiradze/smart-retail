@@ -76,6 +76,7 @@
     READ_ONLY: 'სუპერ ადმინის ნახვის რეჟიმი: ცვლილება არ ინახება', STORE_SUSPENDED: 'მაღაზია შეჩერებულია',
     NO_STORE_ADMIN: 'მაღაზიას აქტიური ადმინისტრატორი არ ჰყავს', PLATFORM_ADMIN_REQUIRED: 'საჭიროა სუპერ ადმინის შესვლა',
     MFA_REQUIRED: 'საჭიროა 2FA დადასტურება',
+    TRANSFER_CHANGED: 'ეს გადაზიდვა უკვე შეცვალა სხვა მომხმარებელმა. განაახლე გვერდი და შეამოწმე მისი სტატუსი',
     CUSTOMER_NOT_FOUND: 'მომხმარებელი ვერ მოიძებნა', FORBIDDEN: 'ამ მოქმედებისთვის საჭიროა ადმინისტრატორის უფლება'
   };
   // no answer from the server (offline, timeout, bad gateway): the request may or may not have been applied
