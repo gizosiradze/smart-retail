@@ -544,6 +544,14 @@
           if (d.local.length) console.info('[sr] kept on this device only (no permission to save):', d.local.join(', '));
           if (empty(d)) { markLocalAsBaseline(d.local); break; }
           photoFail = await uploadImages(d.up, d.upJ);
+          // the version each changed record started from: the server keeps other people's changes to other fields
+          for (const c of ['p', 'dp', 'sup', 'c']) {
+            if (!d.up[c]) continue;
+            d.up[c] = d.up[c].map(x => {
+              const b = snap[c] && snap[c].get(x._k); if (!b) return x;
+              try { const o = JSON.parse(b); delete o._k; return { ...x, _base: o } } catch (_) { return x }
+            });
+          }
           // JSON as sent is captured now: edits made while the request is in flight stay pending.
           // The batch (with its id) is written to the offline copy first: if the page dies mid-request,
           // the same batch is sent again with the same id and the server applies it only once.
