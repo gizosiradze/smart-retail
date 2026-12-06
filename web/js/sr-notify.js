@@ -21,10 +21,11 @@ const NT_GROUPS = [
     ['trs', 'გადაზიდვა გაიგზავნა', 'ფილიალიდან გზაში ჩადგა ნივთები'],
     ['trr', 'გადაზიდვა მიღებულია', 'ფილიალმა გადაზიდვა მიიღო'],
     ['trd', 'გადაზიდვა დანაკლისით', 'მიღებისას რაოდენობა არ დაემთხვა გაგზავნილს'],
-    ['pu', 'შესყიდვა დაემატა', 'ახალი მარაგი მომწოდებლისგან']]]
+    ['pu', 'შესყიდვა დაემატა', 'ახალი მარაგი მომწოდებლისგან'],
+    ['adj', 'მარაგი შესწორდა', 'მარაგის ხელით შეცვლა პროდუქტის რედაქტირებიდან: ვინ, რამდენი და რა მიზეზით']]]
 ];
 const NT_KINDS = NT_GROUPS.flatMap(g => g[1].map(e => e[0]));
-const NT_DEF = { ev: { sale: 1, ret: 1 }, bigN: 500, lowN: 2, br: [] };   // a new phone gets sales and returns, as before
+const NT_DEF = { ev: { sale: 1, ret: 1, adj: 1 }, bigN: 500, lowN: 2, br: [] };   // a new phone gets sales and returns, as before
 const NT_KEY = 'sr_nt';
 
 let NT = ntNorm(null), ntSt = null, ntFor = null, ntBusy = false, ntTimer = 0, ntErr = '';

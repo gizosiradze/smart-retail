@@ -36,10 +36,11 @@ select pg_temp.ok(pg_temp.who(array['ret'], 'ბათუმი', 10, null) = 'a
 select pg_temp.ok(pg_temp.who(array['sho'], 'ბათუმი', null, null) = '', 'shift opened: off by default');
 select pg_temp.ok(pg_temp.who(array['shd','shc'], 'ბათუმი', null, null) = 'b', 'a difference reaches b through shd');
 select pg_temp.ok(pg_temp.who(array['low'], 'ბათუმი', 3, 4) = 'b', 'low stock: crossing the limit (4 -> 3)');
-select pg_temp.ok(pg_temp.who(array['low'], 'ბათუმი', 2, 3) = '', 'low stock: already below the limit, no repeat');
+select pg_temp.ok(pg_temp.who(array['low'], 'ბათუმი', 2, 3) = 'b', 'low stock: every step at or below the limit notifies (3 -> 2)');
+select pg_temp.ok(pg_temp.who(array['low'], 'ბათუმი', 0, 1) = 'b', 'low stock: reaching 0 notifies');
 select pg_temp.ok(pg_temp.who(array['low'], 'ბათუმი', 5, 8) = '', 'low stock: still above the limit');
 select pg_temp.ok(app.push_clean('{"ev":{"sale":"true","x":1},"bigN":-5,"lowN":"abc","br":"nope"}')
-  = '{"ev":{"big":0,"cm":0,"low":0,"pu":0,"ret":0,"sale":1,"shc":0,"shd":0,"sho":0,"trd":0,"trr":0,"trs":0},"bigN":0,"lowN":2,"br":[]}'::jsonb, 'preferences are sanitised');
+  = '{"ev":{"adj":1,"big":0,"cm":0,"low":0,"pu":0,"ret":0,"sale":1,"shc":0,"shd":0,"sho":0,"trd":0,"trr":0,"trs":0},"bigN":0,"lowN":2,"br":[]}'::jsonb, 'preferences are sanitised');
 
 -- ---------------------------------------------------------------- the triggers
 delete from net.calls;
@@ -55,6 +56,17 @@ select pg_temp.ok((select count(*) from net.calls) = 2, 'one event per sale');
 insert into app.sales (id, store_id, doc)
 select gen_random_uuid(), store_id, jsonb_build_object('id', 903, 'b', 'ბათუმი', 'tot', 10, 't', 1600000000000) from ctx;
 select pg_temp.ok((select count(*) from net.calls) = 2, 'an old receipt arriving late is not news');
+
+delete from net.calls;
+insert into app.audit_log (id, store_id, doc)
+select gen_random_uuid(), store_id, jsonb_build_object('k', 'stock', 'e', 'მაისური', 'z', 'M', 'b', 'ბათუმი', 'o', 3, 'n', 5, 'un', 'Admin',
+  'r', 'მარაგის შესწორება: დათვლა', 't', (extract(epoch from now()) * 1000)::bigint) from ctx;
+select pg_temp.ok((select body->'kinds' = '["adj"]'::jsonb and body->>'branch' = 'ბათუმი' and body->>'body' like '%3 → 5 (+2 ც.)%' and body->>'body' like '%დათვლა%' from net.calls order by n desc limit 1), 'stock correction from the product page');
+insert into app.audit_log (id, store_id, doc)
+select gen_random_uuid(), store_id, jsonb_build_object('k', 'stock', 'e', 'მაისური', 'b', 'ბათუმი', 'o', 5, 'n', 9, 'r', 'ინვენტარიზაცია',
+  't', (extract(epoch from now()) * 1000)::bigint) from ctx;
+select pg_temp.ok((select count(*) from net.calls) = 1, 'other stock changes are not corrections');
+select pg_temp.ok(pg_temp.who(array['adj'], 'ბათუმი', null, null) = 'a,b', 'adj is on unless a device turned it off');
 
 delete from net.calls;
 insert into app.shifts (id, store_id, doc)
