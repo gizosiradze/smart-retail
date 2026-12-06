@@ -8,7 +8,8 @@ do $$ begin
   assert pg_temp.err('wh', '{"st":"sent"}', null) = '', 'wh sends';
   assert pg_temp.err('wh', '{"st":"recv"}', '{"st":"sent"}') = 'NO_PERMISSION rcv', 'wh cannot receive';
   assert pg_temp.err('wh', '{"st":"recv"}', null) = 'NO_PERMISSION rcv', 'wh cannot create a received transfer';
-  assert pg_temp.err('wh', '{"st":"recv","note":"x"}', '{"st":"recv"}') = '', 'old received records stay editable';
+  assert pg_temp.err('wh', '{"st":"recv"}', '{"st":"recv"}') = '', 'old received records are not blocked by the receive rule';
+  assert pg_temp.err('wh', '{"st":"recv","note":"x"}', '{"st":"recv"}') = 'TRANSFER_CHANGED', 'a finished transfer no longer changes';
   assert pg_temp.err('admin', '{"st":"recv"}', '{"st":"sent"}') = '', 'admin receives';
 end $$;
 rollback;
